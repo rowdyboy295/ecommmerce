@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jaije Company — Premium E-Commerce</title>
+<meta name="description" content="Jaije Company - Discover premium products across electronics, fashion, home, and more.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+const index = {
+  // ...
+  user: JSON.parse(localStorage.getItem('jj_user')) || null,       // READ user
+  cart: JSON.parse(localStorage.getItem('jj_cart')) || [],          // READ cart
+  wishlist: JSON.parse(localStorage.getItem('jj_wishlist')) || [],  // READ wishlist
+  orders: JSON.parse(localStorage.getItem('jj_orders')) || [],      // READ orders
+  darkMode: localStorage.getItem('jj_dark') !== 'false',            // READ theme
+};
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        accent: { DEFAULT: '#D4A853', light: '#E8BC6A', dark: '#B8860B', 50: '#FDF8ED' },
+        surface: { 50: '#FAFAF9', 100: '#F5F5F4', 200: '#E7E5E4', 700: '#1C1917', 800: '#141414', 900: '#0A0A0A', 950: '#050505' }
+      },
+      fontFamily: { display: ['Playfair Display','serif'], body: ['Inter','sans-serif'] }
+    }
+  }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#D4A853 transparent}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#D4A853;border-radius:3px}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;overflow-x:hidden;transition:background-color .4s,color .4s}
+.dark body{background:#050505;color:#fafafa}
+.light body{background:#FAFAF9;color:#1C1917}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(212,168,83,.2)}50%{box-shadow:0 0 40px rgba(212,168,83,.4)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.animate-fade{animation:fadeIn .6s ease-out both}
+.animate-slide-down{animation:slideDown .4s ease-out both}
+.animate-slide-right{animation:slideRight .5s ease-out both}
+.animate-scale{animation:scaleIn .4s ease-out both}
+.animate-float{animation:float 3s ease-in-out infinite}
+.animate-glow{animation:pulse-glow 2s ease-in-out infinite}
+.stagger-1{animation-delay:.1s}.stagger-2{animation-delay:.2s}.stagger-3{animation-delay:.3s}.stagger-4{animation-delay:.4s}.stagger-5{animation-delay:.5s}
+
+/* Skeleton loader */
+.skeleton{background:linear-gradient(90deg,#1c1917 25%,#292524 50%,#1c1917 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+.light .skeleton{background:linear-gradient(90deg,#e7e5e4 25%,#f5f5f4 50%,#e7e5e4 75%);background-size:200% 100%}
+
+/* Glass effect */
+.glass{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.dark .glass{background:rgba(20,20,20,.8);border:1px solid rgba(255,255,255,.06)}
+.light .glass{background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.06)}
+
+/* Product card hover */
+.product-card{transition:all .4s cubic-bezier(.4,0,.2,1)}
+.product-card:hover{transform:translateY(-8px)}
+.product-card:hover .product-img{transform:scale(1.08)}
+.product-img{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+
+/* Toast */
+.toast{animation:slideDown .3s ease-out,fadeIn .3s ease-out}
+.toast-exit{animation:fadeIn .3s ease-out reverse both}
+
+/* Page transition */
+.page-enter{animation:fadeIn .5s ease-out both}
+
+/* Custom checkbox */
+.custom-check{appearance:none;width:18px;height:18px;border:2px solid #57534e;border-radius:4px;cursor:pointer;transition:all .2s}
+.custom-check:checked{background:#D4A853;border-color:#D4A853}
+.custom-check:checked::after{content:'✓';display:flex;align-items:center;justify-content:center;color:#050505;font-size:12px;font-weight:700}
+
+/* Star rating */
+.star-btn{cursor:pointer;transition:color .15s,transform .15s}
+.star-btn:hover{transform:scale(1.2)}
+
+/* Range slider */
+input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;background:#292524;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#D4A853;cursor:pointer;box-shadow:0 0 10px rgba(212,168,83,.4)}
+
+/* Admin sidebar */
+.admin-link{transition:all .2s;border-left:3px solid transparent}
+.admin-link:hover,.admin-link.active{background:rgba(212,168,83,.1);border-left-color:#D4A853;color:#D4A853}
+
+/* Hero gradient */
+.hero-gradient{background:radial-gradient(ellipse at 30% 50%,rgba(212,168,83,.15) 0%,transparent 60%),radial-gradient(ellipse at 70% 20%,rgba(212,168,83,.08) 0%,transparent 50%)}
+
+/* Marquee */
+.marquee-track{display:flex;animation:marquee 30s linear infinite}
+.marquee-track:hover{animation-play-state:paused}
+
+/* Button shine */
+.btn-shine{position:relative;overflow:hidden}
+.btn-shine::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(to right,transparent 0%,rgba(255,255,255,.1) 50%,transparent 100%);transform:rotate(30deg) translateX(-100%);transition:transform .6s}
+.btn-shine:hover::after{transform:rotate(30deg) translateX(100%)}
+
+/* Mobile menu */
+.mobile-menu{transform:translateX(100%);transition:transform .3s ease}
+.mobile-menu.open{transform:translateX(0)}
+
+/* Search suggestions */
+.search-dropdown{display:none}.search-dropdown.show{display:block;animation:slideDown .2s ease-out}
+
+/* Image zoom */
+.zoom-container{overflow:hidden;cursor:zoom-in}
+.zoom-container:hover img{transform:scale(1.5)}
+
+/* Quantity button */
+.qty-btn{transition:all .15s}.qty-btn:hover{background:#D4A853;color:#050505}
+.qty-btn:active{transform:scale(.9)}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body class="dark:bg-surface-950 bg-surface-50 dark:text-surface-50 text-surface-700 font-body min-h-screen">
+<div id="app"></div>
+
+<script>
+// ==================== DATA LAYER ====================
+const PRODUCTS = [
+  {id:1,name:"Aether Pro Wireless Headphones",description:"Premium noise-cancelling headphones with 40-hour battery life, adaptive EQ, and ultra-comfortable memory foam ear cushions. Engineered for audiophiles who demand perfection.",category_id:1,price:349.99,stock:45,image_url:"https://picsum.photos/seed/headphones1/600/600",rating:4.8,created_at:"2024-01-15",featured:true,trending:true},
+  {id:2,name:"Nexus Ultra Smartwatch",description:"Advanced health monitoring with ECG, SpO2, and stress tracking. Titanium case, sapphire crystal display, 7-day battery life.",category_id:1,price:499.99,stock:30,image_url:"https://picsum.photos/seed/smartwatch2/600/600",rating:4.6,created_at:"2024-01-20",featured:true,trending:false},
+  {id:3,name:"Obsidian Leather Jacket",description:"Handcrafted Italian leather jacket with silk lining. Tailored fit with antique brass hardware. A timeless statement piece.",category_id:2,price:599.99,stock:15,image_url:"https://picsum.photos/seed/jacket3/600/600",rating:4.9,created_at:"2024-02-01",featured:true,trending:true},
+  {id:4,name:"Ceramic Pour-Over Set",description:"Artisan-crafted ceramic dripper with thermal carafe. Includes reusable stainless steel filter for the perfect brew every time.",category_id:3,price:89.99,stock:60,image_url:"https://picsum.photos/seed/coffee4/600/600",rating:4.7,created_at:"2024-02-10",featured:false,trending:true},
+  {id:5,name:"Carbon Fiber Running Shoes",description:"Ultra-lightweight at 198g with carbon fiber plate for explosive energy return. Breathable knit upper with adaptive fit.",category_id:4,price:219.99,stock:80,image_url:"https://picsum.photos/seed/shoes5/600/600",rating:4.5,created_at:"2024-02-15",featured:true,trending:false},
+  {id:6,name:"Midnight Rose Perfume",description:"An intoxicating blend of Bulgarian rose, dark amber, and velvet musk. 100ml Eau de Parfum with exceptional longevity.",category_id:5,price:145.99,stock:40,image_url:"https://picsum.photos/seed/perfume6/600/600",rating:4.8,created_at:"2024-02-20",featured:false,trending:true},
+  {id:7,name:"4K Portable Projector",description:"Cinema-quality 4K projection with 3000 lumens, auto-keystone correction, and built-in Dolby Atmos speakers. Perfect for home theater.",category_id:1,price:799.99,stock:20,image_url:"https://picsum.photos/seed/projector7/600/600",rating:4.4,created_at:"2024-03-01",featured:true,trending:false},
+  {id:8,name:"Cashmere Blend Scarf",description:"Luxuriously soft 70% cashmere, 30% silk blend. Oversized design with hand-rolled edges. Available in 12 heritage colors.",category_id:2,price:179.99,stock:50,image_url:"https://picsum.photos/seed/scarf8/600/600",rating:4.7,created_at:"2024-03-05",featured:false,trending:false},
+  {id:9,name:"Smart Home Hub Pro",description:"Central command for your smart home. Matter-compatible, supports 500+ devices, with 7-inch touchscreen and premium speakers.",category_id:3,price:249.99,stock:35,image_url:"https://picsum.photos/seed/smarthub9/600/600",rating:4.3,created_at:"2024-03-10",featured:false,trending:true},
+  {id:10,name:"Titanium Water Bottle",description:"Double-wall vacuum insulated titanium. Keeps drinks cold 48hrs or hot 24hrs. Lightweight, durable, and pure taste.",category_id:4,price:79.99,stock:100,image_url:"https://picsum.photos/seed/bottle10/600/600",rating:4.6,created_at:"2024-03-15",featured:false,trending:false},
+  {id:11,name:"Vitamin C Brightening Serum",description:"20% L-ascorbic acid with hyaluronic acid and vitamin E. Clinically proven to brighten and firm skin in 4 weeks.",category_id:5,price:68.99,stock:70,image_url:"https://picsum.photos/seed/serum11/600/600",rating:4.5,created_at:"2024-03-20",featured:true,trending:true},
+  {id:12,name:"The Art of Thinking",description:"A groundbreaking exploration of cognitive science, decision-making, and creative problem-solving. Hardcover, 384 pages.",category_id:6,price:28.99,stock:200,image_url:"https://picsum.photos/seed/book12/600/600",rating:4.9,created_at:"2024-03-25",featured:false,trending:false},
+  {id:13,name:"Mechanical Keyboard RGB",description:"Hot-swappable switches, per-key RGB, gasket-mount design with PBT keycaps. The ultimate typing experience.",category_id:1,price:169.99,stock:55,image_url:"https://picsum.photos/seed/keyboard13/600/600",rating:4.7,created_at:"2024-04-01",featured:false,trending:true},
+  {id:14,name:"Linen Blend Blazer",description:"Relaxed-fit summer blazer in Italian linen-cotton blend. Unlined for breathability with patch pockets.",category_id:2,price:289.99,stock:25,image_url:"https://picsum.photos/seed/blazer14/600/600",rating:4.4,created_at:"2024-04-05",featured:false,trending:false},
+  {id:15,name:"Artisan Candle Set",description:"Set of 3 hand-poured soy candles in ceramic vessels. Scents: Cedar & Sage, Fig Leaf, Black Tea & Bergamot.",category_id:3,price:64.99,stock:90,image_url:"https://picsum.photos/seed/candle15/600/600",rating:4.8,created_at:"2024-04-10",featured:true,trending:false},
+  {id:16,name:"Yoga Mat Premium",description:"6mm natural rubber mat with alignment lines. Non-slip, eco-friendly, includes carrying strap.",category_id:4,price:98.99,stock:65,image_url:"https://picsum.photos/seed/yoga16/600/600",rating:4.6,created_at:"2024-04-15",featured:false,trending:false},
+  {id:17,name:"Retinol Night Cream",description:"Encapsulated retinol with peptides and ceramides. Reduces fine lines while you sleep. Dermatologist tested.",category_id:5,price:82.99,stock:45,image_url:"https://picsum.photos/seed/cream17/600/600",rating:4.5,created_at:"2024-04-20",featured:false,trending:true},
+  {id:18,name:"Deep Work Methodology",description:"Transform your productivity with science-backed strategies. Includes downloadable templates and audio summaries.",category_id:6,price:24.99,stock:150,image_url:"https://picsum.photos/seed/book18/600/600",rating:4.7,created_at:"2024-04-25",featured:false,trending:false},
+  {id:19,name:"Wireless Charging Pad",description:"15W fast wireless charger with alignment magnets. Aluminum body, LED indicator, compatible with all Qi devices.",category_id:1,price:49.99,stock:120,image_url:"https://picsum.photos/seed/charger19/600/600",rating:4.3,created_at:"2024-05-01",featured:false,trending:false},
+  {id:20,name:"Silk Pajama Set",description:"100% mulberry silk pajamas with piping detail. Temperature-regulating and incredibly smooth against skin.",category_id:2,price:199.99,stock:35,image_url:"https://picsum.photos/seed/pajama20/600/600",rating:4.8,created_at:"2024-05-05",featured:true,trending:true}
+];
+
+const CATEGORIES = [
+  {id:1,name:"Electronics",description:"Cutting-edge technology and gadgets",icon:"fa-microchip",image:"https://picsum.photos/seed/catelec/400/300"},
+  {id:2,name:"Fashion",description:"Premium clothing and accessories",icon:"fa-shirt",image:"https://picsum.photos/seed/catfash/400/300"},
+  {id:3,name:"Home & Living",description:"Elevate your living space",icon:"fa-couch",image:"https://picsum.photos/seed/cathome/400/300"},
+  {id:4,name:"Sports",description:"Gear for peak performance",icon:"fa-dumbbell",image:"https://picsum.photos/seed/catsport/400/300"},
+  {id:5,name:"Beauty",description:"Luxury skincare and fragrance",icon:"fa-spa",image:"https://picsum.photos/seed/catbeauty/400/300"},
+  {id:6,name:"Books",description:"Knowledge and inspiration",icon:"fa-book",image:"https://picsum.photos/seed/catbook/400/300"}
+];
+
+const REVIEWS = [
+  {id:1,user_id:1,product_id:1,rating:5,comment:"Absolutely stunning sound quality. The noise cancellation is on another level. Best headphones I've ever owned.",created_at:"2024-03-10",user_name:"Alex Morgan"},
+  {id:2,user_id:2,product_id:1,rating:4,comment:"Great headphones overall. Battery life is incredible. Slightly tight on larger heads though.",created_at:"2024-03-15",user_name:"Sam Chen"},
+  {id:3,user_id:3,product_id:3,rating:5,comment:"The leather quality is exceptional. Fits perfectly and the craftsmanship is evident in every stitch.",created_at:"2024-03-20",user_name:"Jordan Ellis"},
+  {id:4,user_id:4,product_id:5,rating:5,comment:"These shoes changed my running game. The carbon fiber plate really does make a difference.",created_at:"2024-04-01",user_name:"Mia Rodriguez"},
+  {id:5,user_id:5,product_id:11,rating:5,comment:"My skin has never looked better. Visible results in just two weeks. Worth every penny.",created_at:"2024-04-10",user_name:"Taylor Brooks"},
+  {id:6,user_id:6,product_id:12,rating:5,comment:"A masterpiece of non-fiction. Should be required reading for everyone.",created_at:"2024-04-15",user_name:"Chris Nakamura"},
+  {id:7,user_id:7,product_id:15,rating:4,comment:"Beautiful candles with amazing scents. The ceramic vessels are gorgeous too.",created_at:"2024-04-20",user_name:"Patricia Wells"},
+  {id:8,user_id:8,product_id:20,rating:5,comment:"The most comfortable sleepwear I've ever worn. The silk quality is restaurant-grade.",created_at:"2024-05-01",user_name:"Diana Kowalski"}
+];
+
+const TESTIMONIALS = [
+  {name:"Sarah Mitchell",role:"Interior Designer",text:"Jaije Company has completely transformed how I source premium pieces for my clients. The curation is impeccable.",avatar:"https://picsum.photos/seed/avatar1/100/100",rating:5},
+  {name:"Marcus Thompson",role:"Tech Entrepreneur",text:"The quality of electronics here rivals any premium brand. Their customer service sets a new standard.",avatar:"https://picsum.photos/seed/avatar2/100/100",rating:5},
+  {name:"Elena Vasquez",role:"Fashion Blogger",text:"I've been recommending Jaije to my followers for months. The fashion selection is extraordinary.",avatar:"https://picsum.photos/seed/avatar3/100/100",rating:5},
+  {name:"David Kim",role:"Fitness Coach",text:"Their sports gear is top-notch. The running shoes helped me shave minutes off my marathon time.",avatar:"https://picsum.photos/seed/avatar4/100/100",rating:5}
+];
+
+// ==================== STATE MANAGEMENT ====================
+const APP = {
+  page:'home', pageParams:{}, user:JSON.parse(localStorage.getItem('jj_user'))||null,
+  cart:JSON.parse(localStorage.getItem('jj_cart'))||[], wishlist:JSON.parse(localStorage.getItem('jj_wishlist'))||[],
+  orders:JSON.parse(localStorage.getItem('jj_orders'))||[], darkMode:localStorage.getItem('jj_dark')!=='false',
+  searchQuery:'', searchOpen:false, mobileMenu:false, adminTab:'analytics',
+  productFilters:{category:0,priceMin:0,priceMax:1000,sort:'newest'}, productPage:1, productsPerPage:9,
+  checkoutStep:1, checkoutData:{address:{name:'',email:'',phone:'',street:'',city:'',state:'',zip:'',country:'United States'}},
+  toastQueue:[], toastId:0, reviewRating:5, editingProduct:null
+};
+
+function saveState(){
+  localStorage.setItem('jj_cart',JSON.stringify(APP.cart));
+  localStorage.setItem('jj_wishlist',JSON.stringify(APP.wishlist));
+  localStorage.setItem('jj_orders',JSON.stringify(APP.orders));
+  localStorage.setItem('jj_user',JSON.stringify(APP.user));
+  localStorage.setItem('jj_dark',APP.darkMode);
+}
+
+function navigate(page,params={}){APP.page=page;APP.pageParams=params;APP.productPage=1;render();window.scrollTo({top:0,behavior:'smooth'})}
+
+function toast(message,type='success'){
+  const id=++APP.toastId;
+  APP.toastQueue.push({id,message,type});
+  renderToasts();
+  setTimeout(()=>{APP.toastQueue=APP.toastQueue.filter(t=>t.id!==id);renderToasts()},3500);
+}
+
+function toggleDark(){
+  APP.darkMode=!APP.darkMode;
+  document.documentElement.className=APP.darkMode?'dark':'light';
+  saveState();render();
+}
+
+function getCartTotal(){return APP.cart.reduce((s,i)=>{const p=PRODUCTS.find(x=>x.id===i.product_id);return s+(p?p.price*i.quantity:0)},0)}
+function getCartCount(){return APP.cart.reduce((s,i)=>s+i.quantity,0)}
+
+function addToCart(pid,qty=1){
+  const existing=APP.cart.find(i=>i.product_id===pid);
+  if(existing){existing.quantity+=qty}else{APP.cart.push({id:Date.now(),user_id:APP.user?.id||0,product_id:pid,quantity:qty})}
+  saveState();toast('Added to cart');render();
+}
+
+function updateCartQty(pid,qty){
+  if(qty<=0){APP.cart=APP.cart.filter(i=>i.product_id!==pid)}
+  else{const item=APP.cart.find(i=>i.product_id===pid);if(item)item.quantity=qty}
+  saveState();render();
+}
+
+function toggleWishlist(pid){
+  const idx=APP.wishlist.findIndex(i=>i.product_id===pid);
+  if(idx>=0){APP.wishlist.splice(idx,1);toast('Removed from wishlist','info')}
+  else{APP.wishlist.push({id:Date.now(),user_id:APP.user?.id||0,product_id:pid});toast('Added to wishlist')}
+  saveState();render();
+}
+
+function isInWishlist(pid){return APP.wishlist.some(i=>i.product_id===pid)}
+
+function login(email,password){
+  if(email==='admin@jaije.com'&&password==='admin123'){
+    APP.user={id:0,name:'Admin',email:'admin@jaije.com',phone:'',role:'admin',created_at:'2024-01-01'};saveState();toast('Welcome back, Admin');navigate('admin');return true;
+  }
+  if(email&&password.length>=4){
+    APP.user={id:Date.now(),name:email.split('@')[0],email,phone:'',role:'user',created_at:new Date().toISOString()};saveState();toast('Welcome to Jaije Company');navigate('home');return true;
+  }
+  toast('Invalid credentials','error');return false;
+}
+
+function register(name,email,password){
+  if(name&&email&&password.length>=4){
+    APP.user={id:Date.now(),name,email,phone:'',role:'user',created_at:new Date().toISOString()};saveState();toast('Account created successfully');navigate('home');return true;
+  }
+  toast('Please fill all fields','error');return false;
+}
+
+function logout(){APP.user=null;saveState();toast('Logged out','info');navigate('home')}
+
+function placeOrder(){
+  if(APP.cart.length===0){toast('Cart is empty','error');return}
+  const order={id:Date.now(),user_id:APP.user?.id||0,total_amount:getCartTotal(),status:'Processing',shipping_address:{...APP.checkoutData.address},created_at:new Date().toISOString(),
+    items:APP.cart.map(i=>{const p=PRODUCTS.find(x=>x.id===i.product_id);return{product_id:i.product_id,quantity:i.quantity,price:p?.price||0}})};
+  APP.orders.push(order);APP.cart=[];saveState();toast('Order placed successfully');navigate('orders',{orderId:order.id});
+}
+
+function starsHTML(rating,size='text-sm'){
+  let s='';for(let i=1;i<=5;i++){s+=`<i class="fa-${i<=Math.round(rating)?'solid':'regular'} fa-star text-accent ${size}"></i>`}return s;
+}
+
+function productCard(p,animate=true){
+  const inWish=isInWishlist(p.id);
+  return `<div class="product-card group ${animate?'animate-fade':''} dark:bg-surface-800 bg-white rounded-2xl overflow-hidden border dark:border-white/5 border-black/5 shadow-lg hover:shadow-2xl hover:shadow-accent/10">
+    <div class="relative overflow-hidden aspect-square bg-surface-100 dark:bg-surface-900">
+      <img src="${p.image_url}" alt="${p.name}" class="product-img w-full h-full object-cover" loading="lazy">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      <button onclick="event.stopPropagation();toggleWishlist(${p.id})" class="absolute top-3 right-3 w-10 h-10 rounded-full glass flex items-center justify-center hover:scale-110 transition-transform" aria-label="Toggle wishlist">
+        <i class="fa-${inWish?'solid':'regular'} fa-heart ${inWish?'text-red-500':'text-white/80'}"></i>
+      </button>
+      ${p.stock<20?`<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-red-500/90 text-white text-xs font-semibold backdrop-blur-sm">Low Stock</span>`:''}
+      <div class="absolute bottom-3 left-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+        <button onclick="event.stopPropagation();addToCart(${p.id})" class="flex-1 py-2.5 bg-accent text-surface-950 rounded-xl font-semibold text-sm hover:bg-accent-light transition-colors btn-shine">Add to Cart</button>
+        <button onclick="event.stopPropagation();navigate('product',{id:${p.id}})" class="px-3 py-2.5 glass rounded-xl text-white text-sm hover:bg-white/20 transition-colors" aria-label="View details"><i class="fa-solid fa-eye"></i></button>
+      </div>
+    </div>
+    <div class="p-4 cursor-pointer" onclick="navigate('product',{id:${p.id}})">
+      <p class="text-xs font-medium text-accent uppercase tracking-wider mb-1">${CATEGORIES.find(c=>c.id===p.category_id)?.name||''}</p>
+      <h3 class="font-semibold text-sm leading-snug mb-2 dark:text-white text-surface-700 line-clamp-2 group-hover:text-accent transition-colors">${p.name}</h3>
+      <div class="flex items-center gap-1.5 mb-2">${starsHTML(p.rating,'text-xs')}<span class="text-xs dark:text-neutral-400 text-neutral-500">(${Math.floor(Math.random()*50+10)})</span></div>
+      <p class="text-lg font-bold dark:text-white text-surface-700">$${p.price.toFixed(2)}</p>
+    </div>
+  </div>`;
+}
+
+// ==================== COMPONENTS ====================
+
+function Header(){
+  const cc=getCartCount(), wc=APP.wishlist.length;
+  return `<header class="fixed top-0 left-0 right-0 z-50 glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <!-- Top bar -->
+      <div class="hidden md:flex items-center justify-between py-1.5 text-xs dark:text-neutral-400 text-neutral-500 border-b dark:border-white/5 border-black/5">
+        <div class="flex items-center gap-4">
+          <span><i class="fa-solid fa-truck-fast mr-1 text-accent"></i>Free shipping on orders over $100</span>
+          <span><i class="fa-solid fa-shield-halved mr-1 text-accent"></i>Secure checkout</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span><i class="fa-solid fa-phone mr-1"></i>1-800-JAIJE</span>
+          <span><i class="fa-solid fa-location-dot mr-1"></i>Store Locator</span>
+        </div>
+      </div>
+      <!-- Main nav -->
+      <nav class="flex items-center justify-between h-16 gap-4">
+        <a onclick="navigate('home')" class="cursor-pointer flex items-center gap-2 shrink-0">
+          <div class="w-9 h-9 bg-accent rounded-lg flex items-center justify-center"><span class="font-display font-bold text-surface-950 text-lg">J</span></div>
+          <span class="font-display font-bold text-xl dark:text-white text-surface-700 hidden sm:block">Jaije</span>
+        </a>
+        <!-- Search -->
+        <div class="relative flex-1 max-w-xl hidden md:block">
+          <input type="text" id="searchInput" placeholder="Search products, categories..." value="${APP.searchQuery}"
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl dark:bg-surface-800 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 dark:text-white text-surface-700 dark:placeholder-neutral-500 placeholder-neutral-400"
+            oninput="APP.searchQuery=this.value;handleSearch()" onfocus="APP.searchOpen=true;handleSearch()" onblur="setTimeout(()=>APP.searchOpen=false,200)">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 dark:text-neutral-500 text-neutral-400 text-sm"></i>
+          <div id="searchDropdown" class="search-dropdown absolute top-full left-0 right-0 mt-2 dark:bg-surface-800 bg-white rounded-xl shadow-2xl border dark:border-white/10 border-black/10 overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+        </div>
+        <!-- Actions -->
+        <div class="flex items-center gap-1 sm:gap-2">
+          <button onclick="toggleDark()" class="w-10 h-10 rounded-xl flex items-center justify-center dark:hover:bg-white/10 hover:bg-black/5 transition-colors" aria-label="Toggle theme">
+            <i class="fa-solid ${APP.darkMode?'fa-sun':'fa-moon'} dark:text-neutral-300 text-neutral-600"></i>
+          </button>
+          <button onclick="navigate('wishlist')" class="w-10 h-10 rounded-xl flex items-center justify-center relative dark:hover:bg-white/10 hover:bg-black/5 transition-colors" aria-label="Wishlist">
+            <i class="fa-regular fa-heart dark:text-neutral-300 text-neutral-600"></i>
+            ${wc?`<span class="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">${wc}</span>`:''}
+          </button>
+          <button onclick="navigate('cart')" class="w-10 h-10 rounded-xl flex items-center justify-center relative dark:hover:bg-white/10 hover:bg-black/5 transition-colors" aria-label="Cart">
+            <i class="fa-solid fa-bag-shopping dark:text-neutral-300 text-neutral-600"></i>
+            ${cc?`<span class="absolute -top-0.5 -right-0.5 w-5 h-5 bg-accent text-surface-950 text-[10px] font-bold rounded-full flex items-center justify-center">${cc}</span>`:''}
+          </button>
+          ${APP.user?`
+            <div class="relative group">
+              <button class="w-10 h-10 rounded-xl flex items-center justify-center dark:hover:bg-white/10 hover:bg-black/5 transition-colors" aria-label="Account">
+                <div class="w-7 h-7 rounded-full bg-accent/20 flex items-center justify-center"><span class="text-accent font-bold text-xs">${APP.user.name[0].toUpperCase()}</span></div>
+              </button>
+              <div class="absolute right-0 top-full mt-2 w-56 dark:bg-surface-800 bg-white rounded-xl shadow-2xl border dark:border-white/10 border-black/10 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                <div class="px-4 py-2 border-b dark:border-white/5 border-black/5">
+                  <p class="font-semibold text-sm dark:text-white text-surface-700">${APP.user.name}</p>
+                  <p class="text-xs dark:text-neutral-400 text-neutral-500">${APP.user.email}</p>
+                </div>
+                <a onclick="navigate('profile')" class="flex items-center gap-3 px-4 py-2.5 text-sm dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-user w-4"></i>Profile</a>
+                <a onclick="navigate('orders')" class="flex items-center gap-3 px-4 py-2.5 text-sm dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-box w-4"></i>Orders</a>
+                ${APP.user.role==='admin'?`<a onclick="navigate('admin')" class="flex items-center gap-3 px-4 py-2.5 text-sm dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-gauge w-4"></i>Dashboard</a>`:''}
+                <div class="border-t dark:border-white/5 border-black/5 mt-1 pt-1">
+                  <a onclick="logout()" class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 cursor-pointer transition-colors"><i class="fa-solid fa-right-from-bracket w-4"></i>Logout</a>
+                </div>
+              </div>
+            </div>
+          `:`
+            <button onclick="navigate('login')" class="hidden sm:flex items-center gap-2 px-4 py-2 bg-accent text-surface-950 rounded-xl text-sm font-semibold hover:bg-accent-light transition-colors btn-shine">Sign In</button>
+            <button onclick="navigate('login')" class="sm:hidden w-10 h-10 rounded-xl flex items-center justify-center dark:hover:bg-white/10 hover:bg-black/5"><i class="fa-solid fa-user dark:text-neutral-300 text-neutral-600"></i></button>
+          `}
+          <button onclick="APP.mobileMenu=!APP.mobileMenu;render()" class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center dark:hover:bg-white/10 hover:bg-black/5" aria-label="Menu">
+            <i class="fa-solid fa-bars dark:text-neutral-300 text-neutral-600"></i>
+          </button>
+        </div>
+      </nav>
+      <!-- Category nav -->
+      <div class="hidden md:flex items-center gap-1 pb-2 overflow-x-auto text-sm">
+        <a onclick="navigate('products')" class="px-3 py-1.5 rounded-lg dark:text-neutral-300 text-neutral-600 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors whitespace-nowrap font-medium">All Products</a>
+        ${CATEGORIES.map(c=>`<a onclick="navigate('products',{category:${c.id}})" class="px-3 py-1.5 rounded-lg dark:text-neutral-400 text-neutral-500 hover:text-accent hover:bg-accent/10 cursor-pointer transition-colors whitespace-nowrap">${c.name}</a>`).join('')}
+      </div>
+    </div>
+    <!-- Mobile menu -->
+    <div class="mobile-menu ${APP.mobileMenu?'open':''} fixed inset-y-0 right-0 w-80 max-w-full dark:bg-surface-900 bg-white z-50 shadow-2xl p-6 overflow-y-auto md:hidden">
+      <div class="flex items-center justify-between mb-6">
+        <span class="font-display font-bold text-xl">Menu</span>
+        <button onclick="APP.mobileMenu=false;render()" class="w-10 h-10 rounded-xl flex items-center justify-center dark:hover:bg-white/10 hover:bg-black/5"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="relative mb-4">
+        <input type="text" placeholder="Search..." class="w-full pl-10 pr-4 py-2.5 rounded-xl dark:bg-surface-800 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50" oninput="APP.searchQuery=this.value">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 dark:text-neutral-500 text-sm"></i>
+      </div>
+      <div class="space-y-1">
+        <a onclick="APP.mobileMenu=false;navigate('home')" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-white text-surface-700 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors font-medium"><i class="fa-solid fa-home w-5"></i>Home</a>
+        <a onclick="APP.mobileMenu=false;navigate('products')" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-grid-2 w-5"></i>All Products</a>
+        ${CATEGORIES.map(c=>`<a onclick="APP.mobileMenu=false;navigate('products',{category:${c.id}})" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid ${c.icon} w-5"></i>${c.name}</a>`).join('')}
+        <div class="border-t dark:border-white/10 border-black/10 my-3"></div>
+        <a onclick="APP.mobileMenu=false;navigate('wishlist')" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-heart w-5"></i>Wishlist ${wc?`<span class="ml-auto bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">${wc}</span>`:''}</a>
+        <a onclick="APP.mobileMenu=false;navigate('cart')" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-bag-shopping w-5"></i>Cart ${cc?`<span class="ml-auto bg-accent text-surface-950 text-xs px-2 py-0.5 rounded-full font-bold">${cc}</span>`:''}</a>
+        ${APP.user?`
+          <div class="border-t dark:border-white/10 border-black/10 my-3"></div>
+          <a onclick="APP.mobileMenu=false;navigate('profile')" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-user w-5"></i>Profile</a>
+          <a onclick="APP.mobileMenu=false;navigate('orders')" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-box w-5"></i>Orders</a>
+          ${APP.user.role==='admin'?`<a onclick="APP.mobileMenu=false;navigate('admin')" class="flex items-center gap-3 px-4 py-3 rounded-xl dark:text-neutral-300 text-neutral-600 hover:bg-accent/10 hover:text-accent cursor-pointer transition-colors"><i class="fa-solid fa-gauge w-5"></i>Dashboard</a>`:''}
+          <a onclick="APP.mobileMenu=false;logout()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 cursor-pointer transition-colors"><i class="fa-solid fa-right-from-bracket w-5"></i>Logout</a>
+        `:`
+          <div class="border-t dark:border-white/10 border-black/10 my-3"></div>
+          <button onclick="APP.mobileMenu=false;navigate('login')" class="w-full py-3 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors">Sign In</button>
+        `}
+      </div>
+    </div>
+    ${APP.mobileMenu?`<div onclick="APP.mobileMenu=false;render()" class="fixed inset-0 bg-black/50 z-40 md:hidden"></div>`:''}
+  </header>`;
+}
+
+function Footer(){
+  return `<footer class="dark:bg-surface-900 bg-surface-100 border-t dark:border-white/5 border-black/5 mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <div class="col-span-2 md:col-span-1">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-9 h-9 bg-accent rounded-lg flex items-center justify-center"><span class="font-display font-bold text-surface-950 text-lg">J</span></div>
+            <span class="font-display font-bold text-xl">Jaije</span>
+          </div>
+          <p class="text-sm dark:text-neutral-400 text-neutral-500 mb-4 leading-relaxed">Curating premium products for discerning customers since 2024. Quality, authenticity, and excellence.</p>
+          <div class="flex gap-3">
+            ${['fa-instagram','fa-x-twitter','fa-facebook-f','fa-youtube','fa-pinterest-p'].map(i=>`<a class="w-9 h-9 rounded-lg dark:bg-surface-800 bg-surface-200 flex items-center justify-center dark:text-neutral-400 text-neutral-500 hover:bg-accent hover:text-surface-950 transition-all cursor-pointer"><i class="fa-brands ${i} text-sm"></i></a>`).join('')}
+          </div>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider">Shop</h4>
+          <div class="space-y-2.5">${['All Products','New Arrivals','Best Sellers','Sale','Gift Cards'].map(t=>`<a onclick="navigate('products')" class="block text-sm dark:text-neutral-400 text-neutral-500 hover:text-accent cursor-pointer transition-colors">${t}</a>`).join('')}</div>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider">Support</h4>
+          <div class="space-y-2.5">${['Help Center','Shipping Info','Returns','Order Tracking','Contact Us'].map(t=>`<a class="block text-sm dark:text-neutral-400 text-neutral-500 hover:text-accent cursor-pointer transition-colors">${t}</a>`).join('')}</div>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider">Company</h4>
+          <div class="space-y-2.5">${['About Us','Careers','Press','Sustainability','Affiliates'].map(t=>`<a class="block text-sm dark:text-neutral-400 text-neutral-500 hover:text-accent cursor-pointer transition-colors">${t}</a>`).join('')}</div>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t dark:border-white/5 border-black/5">
+        <p class="text-xs dark:text-neutral-500 text-neutral-400">&copy; 2024 Jaije Company. All rights reserved.</p>
+        <div class="flex items-center gap-4 text-xs dark:text-neutral-500 text-neutral-400">
+          <span>Privacy Policy</span><span>Terms of Service</span><span>Cookie Settings</span>
+        </div>
+        <div class="flex items-center gap-2">
+          ${['fa-cc-visa','fa-cc-mastercard','fa-cc-amex','fa-cc-paypal','fa-cc-apple-pay'].map(i=>`<i class="fa-brands ${i} text-2xl dark:text-neutral-600 text-neutral-400"></i>`).join('')}
+        </div>
+      </div>
+    </div>
+  </footer>`;
+}
+
+// ==================== PAGES ====================
+
+function HomePage(){
+  const featured=PRODUCTS.filter(p=>p.featured);
+  const trending=PRODUCTS.filter(p=>p.trending);
+  return `<div class="page-enter">
+    <!-- Hero -->
+    <section class="hero-gradient relative min-h-[90vh] flex items-center pt-24">
+      <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-20 right-10 w-72 h-72 bg-accent/5 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute bottom-20 left-10 w-96 h-96 bg-accent/3 rounded-full blur-3xl animate-float" style="animation-delay:1.5s"></div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 w-full">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="animate-slide-right">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 text-accent text-sm font-medium mb-6"><i class="fa-solid fa-sparkles"></i>New Season Collection 2024</span>
+            <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6">
+              Elevate Your<br><span class="text-accent">Everyday</span> Style
+            </h1>
+            <p class="text-lg dark:text-neutral-400 text-neutral-500 max-w-lg mb-8 leading-relaxed">Discover handpicked premium products that blend exceptional craftsmanship with modern design. Curated for those who appreciate the finer things.</p>
+            <div class="flex flex-wrap gap-4">
+              <button onclick="navigate('products')" class="px-8 py-4 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-all hover:shadow-lg hover:shadow-accent/25 btn-shine">Explore Collection</button>
+              <button onclick="navigate('products',{category:2})" class="px-8 py-4 dark:bg-white/5 bg-black/5 rounded-xl font-semibold hover:bg-accent/10 hover:text-accent transition-all border dark:border-white/10 border-black/10">Shop Fashion</button>
+            </div>
+            <div class="flex items-center gap-8 mt-10">
+              <div><p class="text-2xl font-bold">20K+</p><p class="text-xs dark:text-neutral-500 text-neutral-400">Happy Customers</p></div>
+              <div class="w-px h-10 dark:bg-white/10 bg-black/10"></div>
+              <div><p class="text-2xl font-bold">500+</p><p class="text-xs dark:text-neutral-500 text-neutral-400">Premium Products</p></div>
+              <div class="w-px h-10 dark:bg-white/10 bg-black/10"></div>
+              <div><p class="text-2xl font-bold">4.9</p><p class="text-xs dark:text-neutral-500 text-neutral-400">Average Rating</p></div>
+            </div>
+          </div>
+          <div class="relative animate-fade stagger-2 hidden lg:block">
+            <div class="relative w-full aspect-square max-w-lg mx-auto">
+              <div class="absolute inset-0 bg-accent/10 rounded-3xl rotate-6 animate-float"></div>
+              <img src="https://picsum.photos/seed/hero-main/600/600" class="relative rounded-3xl w-full h-full object-cover shadow-2xl" alt="Featured product">
+              <div class="absolute -bottom-4 -left-4 dark:bg-surface-800 bg-white rounded-2xl p-4 shadow-xl animate-float" style="animation-delay:.5s">
+                <div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center"><i class="fa-solid fa-truck-fast text-green-400"></i></div><div><p class="text-sm font-semibold">Free Delivery</p><p class="text-xs dark:text-neutral-400 text-neutral-500">On orders $100+</p></div></div>
+              </div>
+              <div class="absolute -top-4 -right-4 dark:bg-surface-800 bg-white rounded-2xl p-4 shadow-xl animate-float" style="animation-delay:1s">
+                <div class="flex items-center gap-3"><div class="w-10 h-10 bg-accent/20 rounded-full flex items-center justify-center"><i class="fa-solid fa-shield-halved text-accent"></i></div><div><p class="text-sm font-semibold">Secure Pay</p><p class="text-xs dark:text-neutral-400 text-neutral-500">256-bit SSL</p></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee brands -->
+    <section class="py-8 border-y dark:border-white/5 border-black/5 overflow-hidden">
+      <div class="marquee-track whitespace-nowrap">
+        ${[...'JAIJE COMPANY PREMIUM QUALITY TRUSTED BY THOUSANDS WORLDWIDE EXCELLENCE IN EVERY DETAIL '].map(w=>`<span class="inline-block mx-8 text-2xl font-display font-bold dark:text-white/5 text-black/5 uppercase tracking-widest">${w}</span>`).join('')}
+        ${[...'JAIJE COMPANY PREMIUM QUALITY TRUSTED BY THOUSANDS WORLDWIDE EXCELLENCE IN EVERY DETAIL '].map(w=>`<span class="inline-block mx-8 text-2xl font-display font-bold dark:text-white/5 text-black/5 uppercase tracking-widest">${w}</span>`).join('')}
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center mb-12 animate-fade">
+        <span class="text-accent text-sm font-semibold uppercase tracking-widest">Browse</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Shop by Category</h2>
+        <p class="dark:text-neutral-400 text-neutral-500 mt-3 max-w-lg mx-auto">Explore our carefully curated collections across every lifestyle category</p>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        ${CATEGORIES.map((c,i)=>`<a onclick="navigate('products',{category:${c.id}})" class="animate-fade stagger-${i%6+1} group cursor-pointer relative overflow-hidden rounded-2xl aspect-[4/5]">
+          <img src="${c.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${c.name}">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-4">
+            <div class="w-10 h-10 bg-accent/20 rounded-lg flex items-center justify-center mb-2 backdrop-blur-sm"><i class="fa-solid ${c.icon} text-accent text-sm"></i></div>
+            <h3 class="font-semibold text-white text-sm">${c.name}</h3>
+            <p class="text-white/60 text-xs mt-0.5">${PRODUCTS.filter(p=>p.category_id===c.id).length} items</p>
+          </div>
+        </a>`).join('')}
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex items-end justify-between mb-10 animate-fade">
+        <div>
+          <span class="text-accent text-sm font-semibold uppercase tracking-widest">Curated</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Featured Products</h2>
+        </div>
+        <a onclick="navigate('products')" class="hidden sm:flex items-center gap-2 text-accent font-medium text-sm hover:gap-3 transition-all cursor-pointer">View All <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        ${featured.slice(0,8).map((p,i)=>productCard(p)).join('')}
+      </div>
+    </section>
+
+    <!-- Promo Banner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-accent/20 via-accent/10 to-transparent border border-accent/20 p-8 sm:p-12 lg:p-16 animate-fade">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="relative grid lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <span class="inline-block px-3 py-1 bg-accent/20 text-accent text-xs font-bold uppercase rounded-full mb-4">Limited Time</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Summer Sale Up To 40% Off</h2>
+            <p class="dark:text-neutral-400 text-neutral-500 mb-6 max-w-md">Don't miss our biggest sale of the season. Premium products at unprecedented prices.</p>
+            <button onclick="navigate('products')" class="px-8 py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-all btn-shine">Shop the Sale</button>
+          </div>
+          <div class="hidden lg:flex justify-end">
+            <div class="text-8xl font-display font-bold text-accent/10">40%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trending -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex items-end justify-between mb-10 animate-fade">
+        <div>
+          <span class="text-accent text-sm font-semibold uppercase tracking-widest">Hot Right Now</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Trending Products</h2>
+        </div>
+        <a onclick="navigate('products')" class="hidden sm:flex items-center gap-2 text-accent font-medium text-sm hover:gap-3 transition-all cursor-pointer">View All <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        ${trending.slice(0,8).map(p=>productCard(p)).join('')}
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center mb-12 animate-fade">
+        <span class="text-accent text-sm font-semibold uppercase tracking-widest">Testimonials</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">What Our Customers Say</h2>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        ${TESTIMONIALS.map((t,i)=>`<div class="animate-fade stagger-${i+1} dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black/5 hover:border-accent/20 transition-colors">
+          <div class="flex gap-0.5 mb-4">${starsHTML(t.rating)}</div>
+          <p class="text-sm dark:text-neutral-300 text-neutral-600 leading-relaxed mb-6">"${t.text}"</p>
+          <div class="flex items-center gap-3">
+            <img src="${t.avatar}" class="w-10 h-10 rounded-full object-cover" alt="${t.name}">
+            <div><p class="font-semibold text-sm">${t.name}</p><p class="text-xs dark:text-neutral-500 text-neutral-400">${t.role}</p></div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="dark:bg-surface-800 bg-white rounded-3xl p-8 sm:p-12 text-center border dark:border-white/5 border-black/5 animate-fade">
+        <div class="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-6"><i class="fa-solid fa-envelope text-accent text-2xl"></i></div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold mb-3">Stay in the Loop</h2>
+        <p class="dark:text-neutral-400 text-neutral-500 mb-8 max-w-md mx-auto">Subscribe for exclusive offers, new arrivals, and insider-only discounts. No spam, ever.</p>
+        <div class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+          <input type="email" id="newsletterEmail" placeholder="Enter your email" class="flex-1 px-5 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50">
+          <button onclick="const e=document.getElementById('newsletterEmail');if(e.value.includes('@')){toast('Subscribed successfully');e.value=''}else{toast('Enter a valid email','error')}" class="px-6 py-3 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine whitespace-nowrap">Subscribe</button>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+function ProductsPage(){
+  const catFilter=APP.pageParams.category?Number(APP.pageParams.category):APP.productFilters.category;
+  let filtered=[...PRODUCTS];
+  if(catFilter) filtered=filtered.filter(p=>p.category_id===catFilter);
+  if(APP.searchQuery) filtered=filtered.filter(p=>p.name.toLowerCase().includes(APP.searchQuery.toLowerCase())||p.description.toLowerCase().includes(APP.searchQuery.toLowerCase()));
+  filtered=filtered.filter(p=>p.price>=APP.productFilters.priceMin&&p.price<=APP.productFilters.priceMax);
+  const sort=APP.productFilters.sort;
+  if(sort==='newest') filtered.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  else if(sort==='price-low') filtered.sort((a,b)=>a.price-b.price);
+  else if(sort==='price-high') filtered.sort((a,b)=>b.price-a.price);
+  else if(sort==='rating') filtered.sort((a,b)=>b.rating-a.rating);
+  const total=filtered.length;
+  const totalPages=Math.ceil(total/APP.productsPerPage);
+  const paged=filtered.slice((APP.productPage-1)*APP.productsPerPage,APP.productPage*APP.productsPerPage);
+  const catName=catFilter?CATEGORIES.find(c=>c.id===catFilter)?.name:'All Products';
+
+  return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+    <div class="mb-8 animate-fade">
+      <h1 class="font-display text-3xl sm:text-4xl font-bold">${catName}</h1>
+      <p class="dark:text-neutral-400 text-neutral-500 mt-1">${total} product${total!==1?'s':''} found</p>
+    </div>
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Sidebar filters -->
+      <aside class="lg:w-64 shrink-0 animate-slide-right">
+        <div class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black/5 sticky top-24 space-y-6">
+          <div>
+            <h3 class="font-semibold text-sm mb-3 uppercase tracking-wider">Categories</h3>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2.5 cursor-pointer text-sm dark:text-neutral-300 text-neutral-600 hover:text-accent transition-colors">
+                <input type="radio" name="cat" ${!catFilter?'checked':''} onchange="APP.productFilters.category=0;APP.productPage=1;render()" class="custom-check"> All Categories
+              </label>
+              ${CATEGORIES.map(c=>`<label class="flex items-center gap-2.5 cursor-pointer text-sm dark:text-neutral-300 text-neutral-600 hover:text-accent transition-colors">
+                <input type="radio" name="cat" ${catFilter===c.id?'checked':''} onchange="APP.productFilters.category=${c.id};APP.productPage=1;render()" class="custom-check"> ${c.name}
+              </label>`).join('')}
+            </div>
+          </div>
+          <div>
+            <h3 class="font-semibold text-sm mb-3 uppercase tracking-wider">Price Range</h3>
+            <div class="flex items-center gap-3 mb-2">
+              <input type="number" value="${APP.productFilters.priceMin}" onchange="APP.productFilters.priceMin=+this.value;APP.productPage=1;render()" class="w-full px-3 py-1.5 rounded-lg dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm text-center" min="0">
+              <span class="dark:text-neutral-500 text-neutral-400">-</span>
+              <input type="number" value="${APP.productFilters.priceMax}" onchange="APP.productFilters.priceMax=+this.value;APP.productPage=1;render()" class="w-full px-3 py-1.5 rounded-lg dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm text-center" min="0">
+            </div>
+            <input type="range" min="0" max="1000" value="${APP.productFilters.priceMax}" oninput="APP.productFilters.priceMax=+this.value;render()" class="w-full">
+          </div>
+          <div>
+            <h3 class="font-semibold text-sm mb-3 uppercase tracking-wider">Sort By</h3>
+            <select onchange="APP.productFilters.sort=this.value;APP.productPage=1;render()" class="w-full px-3 py-2 rounded-lg dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50">
+              <option value="newest" ${sort==='newest'?'selected':''}>Newest First</option>
+              <option value="price-low" ${sort==='price-low'?'selected':''}>Price: Low to High</option>
+              <option value="price-high" ${sort==='price-high'?'selected':''}>Price: High to Low</option>
+              <option value="rating" ${sort==='rating'?'selected':''}>Highest Rated</option>
+            </select>
+          </div>
+          <button onclick="APP.productFilters={category:0,priceMin:0,priceMax:1000,sort:'newest'};APP.productPage=1;APP.searchQuery='';render()" class="w-full py-2.5 dark:bg-surface-900 bg-surface-100 rounded-xl text-sm font-medium hover:text-accent transition-colors border dark:border-white/5 border-black/5">Clear Filters</button>
+        </div>
+      </aside>
+      <!-- Product grid -->
+      <div class="flex-1">
+        ${paged.length?`<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">${paged.map(p=>productCard(p)).join('')}</div>`
+        :`<div class="text-center py-20"><div class="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-box-open text-accent text-3xl"></i></div><h3 class="font-display text-xl font-bold mb-2">No products found</h3><p class="dark:text-neutral-400 text-neutral-500 mb-4">Try adjusting your filters or search terms</p><button onclick="APP.productFilters={category:0,priceMin:0,priceMax:1000,sort:'newest'};APP.productPage=1;APP.searchQuery='';render()" class="px-6 py-2.5 bg-accent text-surface-950 rounded-xl font-semibold text-sm">Clear Filters</button></div>`}
+        ${totalPages>1?`<div class="flex items-center justify-center gap-2 mt-10">
+          <button onclick="if(APP.productPage>1){APP.productPage--;render()}" class="w-10 h-10 rounded-xl dark:bg-surface-800 bg-white border dark:border-white/5 border-black/5 flex items-center justify-center hover:text-accent transition-colors ${APP.productPage===1?'opacity-30 pointer-events-none':''}"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+          ${Array.from({length:totalPages},(_,i)=>i+1).map(n=>`<button onclick="APP.productPage=${n};render()" class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-medium transition-colors ${n===APP.productPage?'bg-accent text-surface-950':'dark:bg-surface-800 bg-white border dark:border-white/5 border-black/5 hover:text-accent'}">${n}</button>`).join('')}
+          <button onclick="if(APP.productPage<${totalPages}){APP.productPage++;render()}" class="w-10 h-10 rounded-xl dark:bg-surface-800 bg-white border dark:border-white/5 border-black/5 flex items-center justify-center hover:text-accent transition-colors ${APP.productPage===totalPages?'opacity-30 pointer-events-none':''}"><i class="fa-solid fa-chevron-right text-sm"></i></button>
+        </div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function ProductDetailPage(){
+  const p=PRODUCTS.find(x=>x.id===Number(APP.pageParams.id));
+  if(!p) return `<div class="page-enter text-center py-32"><h2 class="font-display text-2xl font-bold mb-4">Product Not Found</h2><button onclick="navigate('products')" class="px-6 py-3 bg-accent text-surface-950 rounded-xl font-semibold">Back to Products</button></div>`;
+  const reviews=REVIEWS.filter(r=>r.product_id===p.id);
+  const related=PRODUCTS.filter(x=>x.category_id===p.category_id&&x.id!==p.id).slice(0,4);
+  const inWish=isInWishlist(p.id);
+  return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm dark:text-neutral-400 text-neutral-500 mb-8 animate-fade">
+      <a onclick="navigate('home')" class="hover:text-accent cursor-pointer">Home</a><i class="fa-solid fa-chevron-right text-[10px]"></i>
+      <a onclick="navigate('products',{category:${p.category_id}})" class="hover:text-accent cursor-pointer">${CATEGORIES.find(c=>c.id===p.category_id)?.name}</a><i class="fa-solid fa-chevron-right text-[10px]"></i>
+      <span class="dark:text-white text-surface-700">${p.name}</span>
+    </nav>
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-16">
+      <!-- Images -->
+      <div class="animate-slide-right">
+        <div class="zoom-container rounded-2xl overflow-hidden dark:bg-surface-800 bg-surface-100 aspect-square mb-4">
+          <img id="mainProductImg" src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-500">
+        </div>
+        <div class="grid grid-cols-4 gap-3">
+          ${[1,2,3,4].map(i=>`<div onclick="document.getElementById('mainProductImg').src='https://picsum.photos/seed/${p.name.replace(/\s/g,'')}${i}/600/600'" class="rounded-xl overflow-hidden cursor-pointer border-2 ${i===1?'border-accent':'border-transparent'} hover:border-accent/50 transition-colors aspect-square dark:bg-surface-800 bg-surface-100"><img src="https://picsum.photos/seed/${p.name.replace(/\s/g,'')}${i}/200/200" class="w-full h-full object-cover" alt="View ${i}"></div>`).join('')}
+        </div>
+      </div>
+      <!-- Details -->
+      <div class="animate-fade stagger-2">
+        <span class="text-accent text-sm font-semibold uppercase tracking-wider">${CATEGORIES.find(c=>c.id===p.category_id)?.name}</span>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold mt-2 mb-4">${p.name}</h1>
+        <div class="flex items-center gap-3 mb-6">
+          <div class="flex gap-0.5">${starsHTML(p.rating)}</div>
+          <span class="text-sm dark:text-neutral-400 text-neutral-500">${p.rating} (${reviews.length} reviews)</span>
+        </div>
+        <div class="flex items-baseline gap-3 mb-6">
+          <span class="text-4xl font-bold">$${p.price.toFixed(2)}</span>
+          <span class="text-lg dark:text-neutral-500 text-neutral-400 line-through">$${(p.price*1.3).toFixed(2)}</span>
+          <span class="px-2.5 py-1 bg-green-500/10 text-green-400 text-sm font-semibold rounded-lg">Save ${Math.round(23)}%</span>
+        </div>
+        <p class="dark:text-neutral-300 text-neutral-600 leading-relaxed mb-8">${p.description}</p>
+        <div class="space-y-3 mb-8 text-sm">
+          <div class="flex items-center gap-3"><i class="fa-solid fa-check text-accent w-5"></i><span class="dark:text-neutral-300 text-neutral-600">Free shipping on orders over $100</span></div>
+          <div class="flex items-center gap-3"><i class="fa-solid fa-check text-accent w-5"></i><span class="dark:text-neutral-300 text-neutral-600">${p.stock>0?`In Stock (${p.stock} available)`:'Out of Stock'}</span></div>
+          <div class="flex items-center gap-3"><i class="fa-solid fa-check text-accent w-5"></i><span class="dark:text-neutral-300 text-neutral-600">30-day return policy</span></div>
+          <div class="flex items-center gap-3"><i class="fa-solid fa-check text-accent w-5"></i><span class="dark:text-neutral-300 text-neutral-600">2-year warranty included</span></div>
+        </div>
+        ${p.stock>0?`
+        <div class="flex items-center gap-4 mb-6">
+          <div class="flex items-center dark:bg-surface-800 bg-surface-100 rounded-xl border dark:border-white/10 border-black/10">
+            <button onclick="const i=document.getElementById('qtyInput');i.value=Math.max(1,+i.value-1)" class="qty-btn w-10 h-10 flex items-center justify-center rounded-l-xl text-lg">-</button>
+            <input id="qtyInput" type="number" value="1" min="1" max="${p.stock}" class="w-14 h-10 text-center bg-transparent border-x dark:border-white/10 border-black/10 text-sm font-medium focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+            <button onclick="const i=document.getElementById('qtyInput');i.value=Math.min(${p.stock},+i.value+1)" class="qty-btn w-10 h-10 flex items-center justify-center rounded-r-xl text-lg">+</button>
+          </div>
+          <button onclick="addToCart(${p.id},+document.getElementById('qtyInput').value||1)" class="flex-1 py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-all btn-shine flex items-center justify-center gap-2"><i class="fa-solid fa-bag-shopping"></i>Add to Cart</button>
+          <button onclick="toggleWishlist(${p.id})" class="w-12 h-12 rounded-xl border dark:border-white/10 border-black/10 flex items-center justify-center hover:border-accent hover:text-accent transition-colors" aria-label="Wishlist"><i class="fa-${inWish?'solid text-red-500':'regular'} fa-heart"></i></button>
+        </div>
+        <button onclick="addToCart(${p.id},+document.getElementById('qtyInput').value||1);navigate('checkout')" class="w-full py-3.5 dark:bg-white/5 bg-black/5 rounded-xl font-semibold hover:bg-accent/10 hover:text-accent transition-all border dark:border-white/10 border-black/10 flex items-center justify-center gap-2">Buy It Now</button>
+        `:`<div class="py-4 px-6 bg-red-500/10 text-red-400 rounded-xl text-center font-semibold">Out of Stock</div>`}
+      </div>
+    </div>
+    <!-- Reviews section -->
+    <div class="mt-20 animate-fade">
+      <h2 class="font-display text-2xl font-bold mb-8">Customer Reviews</h2>
+      ${reviews.length?`<div class="space-y-4 mb-10">${reviews.map(r=>`<div class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black/5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-accent/20 rounded-full flex items-center justify-center"><span class="text-accent font-bold text-sm">${r.user_name[0]}</span></div>
+            <div><p class="font-semibold text-sm">${r.user_name}</p><p class="text-xs dark:text-neutral-500 text-neutral-400">${new Date(r.created_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</p></div>
+          </div>
+          <div class="flex gap-0.5">${starsHTML(r.rating,'text-xs')}</div>
+        </div>
+        <p class="text-sm dark:text-neutral-300 text-neutral-600 leading-relaxed">${r.comment}</p>
+      </div>`).join('')}</div>`
+      :`<p class="dark:text-neutral-400 text-neutral-500 mb-6">No reviews yet. Be the first to share your experience.</p>`}
+      <!-- Add review -->
+      <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black/5">
+        <h3 class="font-semibold mb-4">Write a Review</h3>
+        <div class="flex items-center gap-1 mb-4" id="reviewStars">
+          ${[1,2,3,4,5].map(i=>`<i class="fa-solid fa-star star-btn text-xl ${i<=APP.reviewRating?'text-accent':'dark:text-neutral-600 text-neutral-300'}" onclick="APP.reviewRating=${i};render()"></i>`).join('')}
+        </div>
+        <textarea id="reviewComment" rows="3" placeholder="Share your experience with this product..." class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 mb-3 resize-none"></textarea>
+        <button onclick="const c=document.getElementById('reviewComment').value;if(c.trim()){REVIEWS.push({id:Date.now(),user_id:${APP.user?.id||0},product_id:${p.id},rating:APP.reviewRating,comment:c,created_at:new Date().toISOString(),user_name:'${APP.user?.name||'Guest'}'});APP.reviewRating=5;toast('Review submitted');render()}else{toast('Please write a comment','error')}" class="px-6 py-2.5 bg-accent text-surface-950 rounded-xl font-semibold text-sm hover:bg-accent-light transition-colors">Submit Review</button>
+      </div>
+    </div>
+    <!-- Related products -->
+    ${related.length?`<div class="mt-20">
+      <h2 class="font-display text-2xl font-bold mb-8">You May Also Like</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${related.map(p=>productCard(p)).join('')}</div>
+    </div>`:''}
+  </div>`;
+}
+
+function CartPage(){
+  if(APP.cart.length===0) return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10 text-center py-32">
+    <div class="w-24 h-24 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6"><i class="fa-solid fa-bag-shopping text-accent text-4xl"></i></div>
+    <h1 class="font-display text-3xl font-bold mb-3">Your Cart is Empty</h1>
+    <p class="dark:text-neutral-400 text-neutral-500 mb-8">Looks like you haven't added anything to your cart yet.</p>
+    <button onclick="navigate('products')" class="px-8 py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Start Shopping</button>
+  </div>`;
+  const total=getCartTotal(), shipping=total>100?0:9.99, tax=total*0.08, grand=total+shipping+tax;
+  return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+    <h1 class="font-display text-3xl font-bold mb-8 animate-fade">Shopping Cart <span class="text-lg font-normal dark:text-neutral-400 text-neutral-500">(${getCartCount()} items)</span></h1>
+    <div class="flex flex-col lg:flex-row gap-8">
+      <div class="flex-1 space-y-4 animate-slide-right">
+        ${APP.cart.map(item=>{const p=PRODUCTS.find(x=>x.id===item.product_id);if(!p)return'';return `<div class="dark:bg-surface-800 bg-white rounded-2xl p-4 sm:p-5 border dark:border-white/5 border-black/5 flex gap-4 sm:gap-6">
+          <img src="${p.image_url}" alt="${p.name}" class="w-20 h-20 sm:w-28 sm:h-28 rounded-xl object-cover cursor-pointer" onclick="navigate('product',{id:${p.id}})">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-sm sm:text-base cursor-pointer hover:text-accent transition-colors" onclick="navigate('product',{id:${p.id}})">${p.name}</h3>
+                <p class="text-xs dark:text-neutral-500 text-neutral-400 mt-0.5">${CATEGORIES.find(c=>c.id===p.category_id)?.name}</p>
+              </div>
+              <button onclick="updateCartQty(${p.id},0)" class="w-8 h-8 rounded-lg flex items-center justify-center dark:hover:bg-red-500/10 hover:bg-red-50 text-red-400 transition-colors shrink-0" aria-label="Remove"><i class="fa-solid fa-trash-can text-xs"></i></button>
+            </div>
+            <div class="flex items-center justify-between mt-3 sm:mt-4">
+              <div class="flex items-center dark:bg-surface-900 bg-surface-100 rounded-lg border dark:border-white/10 border-black/10">
+                <button onclick="updateCartQty(${p.id},${item.quantity-1})" class="qty-btn w-8 h-8 flex items-center justify-center rounded-l-lg text-sm">-</button>
+                <span class="w-10 h-8 flex items-center justify-center text-sm font-medium border-x dark:border-white/10 border-black/10">${item.quantity}</span>
+                <button onclick="updateCartQty(${p.id},${item.quantity+1})" class="qty-btn w-8 h-8 flex items-center justify-center rounded-r-lg text-sm">+</button>
+              </div>
+              <p class="font-bold text-lg">$${(p.price*item.quantity).toFixed(2)}</p>
+            </div>
+          </div>
+        </div>`;}).join('')}
+      </div>
+      <!-- Summary -->
+      <div class="lg:w-96 shrink-0 animate-fade stagger-2">
+        <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black/5 sticky top-24">
+          <h3 class="font-semibold text-lg mb-5">Order Summary</h3>
+          <div class="space-y-3 text-sm mb-5">
+            <div class="flex justify-between"><span class="dark:text-neutral-400 text-neutral-500">Subtotal</span><span>$${total.toFixed(2)}</span></div>
+            <div class="flex justify-between"><span class="dark:text-neutral-400 text-neutral-500">Shipping</span><span class="${shipping===0?'text-green-400':''}">${shipping===0?'Free':'$'+shipping.toFixed(2)}</span></div>
+            <div class="flex justify-between"><span class="dark:text-neutral-400 text-neutral-500">Tax (8%)</span><span>$${tax.toFixed(2)}</span></div>
+            ${total<100?`<p class="text-xs text-accent">Add $${(100-total).toFixed(2)} more for free shipping</p>`:''}
+          </div>
+          <div class="border-t dark:border-white/10 border-black/10 pt-4 mb-6">
+            <div class="flex justify-between text-lg font-bold"><span>Total</span><span class="text-accent">$${grand.toFixed(2)}</span></div>
+          </div>
+          <button onclick="navigate('checkout')" class="w-full py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine mb-3">Proceed to Checkout</button>
+          <button onclick="navigate('products')" class="w-full py-3 dark:bg-white/5 bg-black/5 rounded-xl font-medium text-sm hover:text-accent transition-colors">Continue Shopping</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function WishlistPage(){
+  if(APP.wishlist.length===0) return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10 text-center py-32">
+    <div class="w-24 h-24 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6"><i class="fa-regular fa-heart text-accent text-4xl"></i></div>
+    <h1 class="font-display text-3xl font-bold mb-3">Your Wishlist is Empty</h1>
+    <p class="dark:text-neutral-400 text-neutral-500 mb-8">Save your favorite items for later.</p>
+    <button onclick="navigate('products')" class="px-8 py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Browse Products</button>
+  </div>`;
+  return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+    <h1 class="font-display text-3xl font-bold mb-8 animate-fade">My Wishlist <span class="text-lg font-normal dark:text-neutral-400 text-neutral-500">(${APP.wishlist.length} items)</span></h1>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${APP.wishlist.map(w=>{const p=PRODUCTS.find(x=>x.id===w.product_id);return p?productCard(p):''}).join('')}</div>
+  </div>`;
+}
+
+function CheckoutPage(){
+  if(APP.cart.length===0){navigate('cart');return'';}
+  const d=APP.checkoutData.address, total=getCartTotal(), shipping=total>100?0:9.99, tax=total*0.08, grand=total+shipping+tax;
+  return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+    <h1 class="font-display text-3xl font-bold mb-8 animate-fade">Checkout</h1>
+    <!-- Steps -->
+    <div class="flex items-center gap-2 mb-10 animate-fade">
+      ${['Shipping','Review','Confirmation'].map((s,i)=>`<div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i+1<=APP.checkoutStep?'bg-accent text-surface-950':'dark:bg-surface-800 bg-surface-200 dark:text-neutral-400 text-neutral-500'}">${i+1}</div>
+        <span class="text-sm font-medium hidden sm:block ${i+1<=APP.checkoutStep?'dark:text-white text-surface-700':'dark:text-neutral-500 text-neutral-400'}">${s}</span>
+        ${i<2?`<div class="w-8 sm:w-16 h-px ${i+1<APP.checkoutStep?'bg-accent':'dark:bg-surface-800 bg-surface-200'}"></div>`:''}
+      </div>`).join('')}
+    </div>
+    ${APP.checkoutStep===1?`
+    <div class="grid lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 animate-slide-right">
+        <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black/5">
+          <h2 class="font-semibold text-lg mb-5">Shipping Address</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2"><label class="text-sm font-medium mb-1.5 block">Full Name</label><input type="text" value="${d.name}" oninput="APP.checkoutData.address.name=this.value" placeholder="John Doe" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+            <div class="sm:col-span-2"><label class="text-sm font-medium mb-1.5 block">Email</label><input type="email" value="${d.email}" oninput="APP.checkoutData.address.email=this.value" placeholder="john@example.com" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+            <div><label class="text-sm font-medium mb-1.5 block">Phone</label><input type="tel" value="${d.phone}" oninput="APP.checkoutData.address.phone=this.value" placeholder="+1 (555) 000-0000" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+            <div><label class="text-sm font-medium mb-1.5 block">Country</label><select onchange="APP.checkoutData.address.country=this.value" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option></select></div>
+            <div class="sm:col-span-2"><label class="text-sm font-medium mb-1.5 block">Street Address</label><input type="text" value="${d.street}" oninput="APP.checkoutData.address.street=this.value" placeholder="123 Main Street, Apt 4B" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+            <div><label class="text-sm font-medium mb-1.5 block">City</label><input type="text" value="${d.city}" oninput="APP.checkoutData.address.city=this.value" placeholder="New York" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="text-sm font-medium mb-1.5 block">State</label><input type="text" value="${d.state}" oninput="APP.checkoutData.address.state=this.value" placeholder="NY" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+              <div><label class="text-sm font-medium mb-1.5 block">ZIP Code</label><input type="text" value="${d.zip}" oninput="APP.checkoutData.address.zip=this.value" placeholder="10001" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+            </div>
+          </div>
+          <button onclick="const d=APP.checkoutData.address;if(!d.name||!d.email||!d.street||!d.city){toast('Please fill required fields','error');return}APP.checkoutStep=2;render()" class="mt-6 px-8 py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Continue to Review</button>
+        </div>
+      </div>
+      <div class="animate-fade stagger-2">${orderSummaryWidget(total,shipping,tax,grand)}</div>
+    </div>`
+    :APP.checkoutStep===2?`
+    <div class="grid lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 animate-slide-right">
+        <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 mb-6">
+          <h2 class="font-semibold text-lg mb-4">Shipping Address</h2>
+          <p class="text-sm dark:text-neutral-300 text-neutral-600">${APP.checkoutData.address.name}<br>${APP.checkoutData.address.street}<br>${APP.checkoutData.address.city}, ${APP.checkoutData.address.state} ${APP.checkoutData.address.zip}<br>${APP.checkoutData.address.country}<br>${APP.checkoutData.address.email} | ${APP.checkoutData.address.phone}</p>
+          <button onclick="APP.checkoutStep=1;render()" class="text-accent text-sm mt-3 font-medium hover:underline">Edit</button>
+        </div>
+        <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 mb-6">
+          <h2 class="font-semibold text-lg mb-4">Order Items</h2>
+          <div class="space-y-3">${APP.cart.map(item=>{const p=PRODUCTS.find(x=>x.id===item.product_id);return p?`<div class="flex items-center gap-4">
+            <img src="${p.image_url}" class="w-14 h-14 rounded-lg object-cover" alt="${p.name}">
+            <div class="flex-1 min-w-0"><p class="text-sm font-medium truncate">${p.name}</p><p class="text-xs dark:text-neutral-400 text-neutral-500">Qty: ${item.quantity}</p></div>
+            <p class="font-semibold text-sm">$${(p.price*item.quantity).toFixed(2)}</p>
+          </div>`:''}).join('')}</div>
+        </div>
+        <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 mb-6">
+          <h2 class="font-semibold text-lg mb-4">Payment Method</h2>
+          <div class="space-y-3">
+            <label class="flex items-center gap-3 p-3 rounded-xl border dark:border-accent/50 border-accent/50 bg-accent/5 cursor-pointer"><input type="radio" name="pay" checked class="custom-check"><i class="fa-solid fa-credit-card text-accent"></i><span class="text-sm font-medium">Credit / Debit Card</span></label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border dark:border-white/10 border-black/10 cursor-pointer hover:border-accent/30 transition-colors"><input type="radio" name="pay" class="custom-check"><i class="fa-brands fa-paypal text-blue-400"></i><span class="text-sm font-medium">PayPal</span></label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border dark:border-white/10 border-black/10 cursor-pointer hover:border-accent/30 transition-colors"><input type="radio" name="pay" class="custom-check"><i class="fa-brands fa-apple-pay text-xl"></i><span class="text-sm font-medium">Apple Pay</span></label>
+          </div>
+          <div class="mt-4 grid sm:grid-cols-2 gap-4">
+            <input type="text" placeholder="Card Number" class="px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50">
+            <input type="text" placeholder="MM/YY CVC" class="px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black/10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50">
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <button onclick="APP.checkoutStep=1;render()" class="px-6 py-3.5 dark:bg-white/5 bg-black/5 rounded-xl font-medium hover:text-accent transition-colors">Back</button>
+          <button onclick="placeOrder()" class="flex-1 py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine animate-glow">Place Order — $${grand.toFixed(2)}</button>
+        </div>
+      </div>
+      <div class="animate-fade stagger-2">${orderSummaryWidget(total,shipping,tax,grand)}</div>
+    </div>`
+    :`<div class="max-w-lg mx-auto text-center py-16 animate-scale">
+      <div class="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-6"><i class="fa-solid fa-check text-green-400 text-3xl"></i></div>
+      <h2 class="font-display text-3xl font-bold mb-3">Order Confirmed</h2>
+      <p class="dark:text-neutral-400 text-neutral-500 mb-2">Thank you for your purchase! Your order has been placed successfully.</p>
+      <p class="text-sm dark:text-neutral-500 text-neutral-400 mb-8">Order #JJ-${Date.now().toString().slice(-8)}</p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="navigate('orders')" class="px-6 py-3 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors">View Orders</button>
+        <button onclick="navigate('products')" class="px-6 py-3 dark:bg-white/5 bg-black/5 rounded-xl font-medium hover:text-accent transition-colors">Continue Shopping</button>
+      </div>
+    </div>`}
+  </div>`;
+}
+
+function orderSummaryWidget(total,shipping,tax,grand){
+  return `<div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 sticky top-24">
+    <h3 class="font-semibold text-lg mb-5">Order Summary</h3>
+    <div class="space-y-3 mb-4 max-h-48 overflow-y-auto">${APP.cart.map(item=>{const p=PRODUCTS.find(x=>x.id===item.product_id);return p?`<div class="flex items-center gap-3"><img src="${p.image_url}" class="w-10 h-10 rounded-lg object-cover"><div class="flex-1 min-w-0"><p class="text-xs font-medium truncate">${p.name}</p><p class="text-xs dark:text-neutral-500 text-neutral-400">x${item.quantity}</p></div><p class="text-xs font-semibold">$${(p.price*item.quantity).toFixed(2)}</p></div>`:''}).join('')}</div>
+    <div class="border-t dark:border-white/10 border-black-10 pt-4 space-y-2 text-sm">
+      <div class="flex justify-between"><span class="dark:text-neutral-400 text-neutral-500">Subtotal</span><span>$${total.toFixed(2)}</span></div>
+      <div class="flex justify-between"><span class="dark:text-neutral-400 text-neutral-500">Shipping</span><span class="${shipping===0?'text-green-400':''}">${shipping===0?'Free':'$'+shipping.toFixed(2)}</span></div>
+      <div class="flex justify-between"><span class="dark:text-neutral-400 text-neutral-500">Tax</span><span>$${tax.toFixed(2)}</span></div>
+      <div class="border-t dark:border-white/10 border-black-10 pt-2 flex justify-between font-bold text-lg"><span>Total</span><span class="text-accent">$${grand.toFixed(2)}</span></div>
+    </div>
+  </div>`;
+}
+
+function OrdersPage(){
+  if(!APP.user){navigate('login');return'';}
+  if(APP.orders.length===0) return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10 text-center py-32">
+    <div class="w-24 h-24 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6"><i class="fa-solid fa-box text-accent text-4xl"></i></div>
+    <h1 class="font-display text-3xl font-bold mb-3">No Orders Yet</h1>
+    <p class="dark:text-neutral-400 text-neutral-500 mb-8">Your order history will appear here after your first purchase.</p>
+    <button onclick="navigate('products')" class="px-8 py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Start Shopping</button>
+  </div>`;
+  return `<div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+    <h1 class="font-display text-3xl font-bold mb-8 animate-fade">Order History</h1>
+    <div class="space-y-4">${APP.orders.slice().reverse().map(o=>{
+      const statusColor=o.status==='Processing'?'text-yellow-400 bg-yellow-500/10':o.status==='Shipped'?'text-blue-400 bg-blue-500/10':o.status==='Delivered'?'text-green-400 bg-green-500/10':'text-red-400 bg-red-500/10';
+      return `<div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 animate-fade">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <p class="font-semibold">Order #JJ-${o.id.toString().slice(-8)}</p>
+            <p class="text-sm dark:text-neutral-400 text-neutral-500">${new Date(o.created_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColor}">${o.status}</span>
+            <span class="font-bold text-lg text-accent">$${o.total_amount.toFixed(2)}</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3 mb-4">${o.items.map(i=>{const p=PRODUCTS.find(x=>x.id===i.product_id);return p?`<div class="flex items-center gap-2 dark:bg-surface-900 bg-surface-100 rounded-lg px-3 py-2"><img src="${p.image_url}" class="w-8 h-8 rounded object-cover"><span class="text-xs">${p.name.substring(0,20)}... x${i.quantity}</span></div>`:''}).join('')}</div>
+        <div class="flex gap-3">
+          <button onclick="toast('Invoice downloaded','info')" class="text-sm text-accent hover:underline font-medium"><i class="fa-solid fa-download mr-1"></i>Download Invoice</button>
+          <button onclick="toast('Tracking: In transit — ETA 3-5 business days','info')" class="text-sm text-accent hover:underline font-medium"><i class="fa-solid fa-truck mr-1"></i>Track Order</button>
+        </div>
+      </div>`;}).join('')}</div>
+  </div>`;
+}
+
+function ProfilePage(){
+  if(!APP.user){navigate('login');return'';}
+  const u=APP.user;
+  return `<div class="page-enter max-w-3xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+    <h1 class="font-display text-3xl font-bold mb-8 animate-fade">My Profile</h1>
+    <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 sm:p-8 border dark:border-white/5 border-black-5 animate-slide-right">
+      <div class="flex items-center gap-4 mb-8 pb-6 border-b dark:border-white/5 border-black-5">
+        <div class="w-16 h-16 bg-accent/20 rounded-full flex items-center justify-center"><span class="text-accent font-bold text-2xl font-display">${u.name[0].toUpperCase()}</span></div>
+        <div><h2 class="text-xl font-bold">${u.name}</h2><p class="text-sm dark:text-neutral-400 text-neutral-500">${u.email}</p><p class="text-xs dark:text-neutral-500 text-neutral-400 mt-1">Member since ${new Date(u.created_at).toLocaleDateString('en-US',{month:'long',year:'numeric'})}</p></div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label class="text-sm font-medium mb-1.5 block">Full Name</label><input type="text" value="${u.name}" oninput="APP.user.name=this.value;saveState()" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+        <div><label class="text-sm font-medium mb-1.5 block">Email</label><input type="email" value="${u.email}" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50" disabled></div>
+        <div><label class="text-sm font-medium mb-1.5 block">Phone</label><input type="tel" value="${u.phone||''}" oninput="APP.user.phone=this.value;saveState()" placeholder="+1 (555) 000-0000" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+        <div><label class="text-sm font-medium mb-1.5 block">Role</label><input type="text" value="${u.role==='admin'?'Administrator':'Customer'}" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm" disabled></div>
+      </div>
+      <button onclick="toast('Profile updated successfully');saveState()" class="mt-6 px-8 py-3 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Save Changes</button>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-4 mt-6">
+      <div onclick="navigate('orders')" class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black-5 cursor-pointer hover:border-accent/20 transition-colors text-center">
+        <div class="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-box text-accent"></i></div>
+        <p class="font-semibold">${APP.orders.length}</p><p class="text-xs dark:text-neutral-400 text-neutral-500">Orders</p>
+      </div>
+      <div onclick="navigate('wishlist')" class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black-5 cursor-pointer hover:border-accent/20 transition-colors text-center">
+        <div class="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-heart text-red-400"></i></div>
+        <p class="font-semibold">${APP.wishlist.length}</p><p class="text-xs dark:text-neutral-400 text-neutral-500">Wishlist</p>
+      </div>
+      <div onclick="navigate('cart')" class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black-5 cursor-pointer hover:border-accent/20 transition-colors text-center">
+        <div class="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-bag-shopping text-blue-400"></i></div>
+        <p class="font-semibold">${getCartCount()}</p><p class="text-xs dark:text-neutral-400 text-neutral-500">Cart Items</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function LoginPage(){
+  return `<div class="page-enter min-h-screen flex items-center justify-center px-4 pt-20 pb-10">
+    <div class="w-full max-w-md animate-scale">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-4"><span class="font-display font-bold text-surface-950 text-2xl">J</span></div>
+        <h1 class="font-display text-3xl font-bold">Welcome Back</h1>
+        <p class="dark:text-neutral-400 text-neutral-500 mt-2">Sign in to your Jaije account</p>
+      </div>
+      <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 sm:p-8 border dark:border-white/5 border-black-5">
+        <button class="w-full py-3 flex items-center justify-center gap-3 rounded-xl border dark:border-white/10 border-black-10 font-medium text-sm hover:bg-accent/5 hover:border-accent/30 transition-colors mb-6"><i class="fa-brands fa-google"></i>Continue with Google</button>
+        <div class="flex items-center gap-4 mb-6"><div class="flex-1 h-px dark:bg-white/10 bg-black-10"></div><span class="text-xs dark:text-neutral-500 text-neutral-400">OR</span><div class="flex-1 h-px dark:bg-white/10 bg-black-10"></div></div>
+        <div class="space-y-4">
+          <div><label class="text-sm font-medium mb-1.5 block">Email</label><input id="loginEmail" type="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+          <div><label class="text-sm font-medium mb-1.5 block">Password</label><input id="loginPass" type="password" placeholder="Enter your password" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50" onkeydown="if(event.key==='Enter')login(document.getElementById('loginEmail').value,document.getElementById('loginPass').value)"></div>
+        </div>
+        <div class="flex items-center justify-between mt-4 mb-6">
+          <label class="flex items-center gap-2 cursor-pointer text-sm dark:text-neutral-300 text-neutral-600"><input type="checkbox" class="custom-check">Remember me</label>
+          <a onclick="navigate('forgot')" class="text-sm text-accent hover:underline cursor-pointer">Forgot password?</a>
+        </div>
+        <button onclick="login(document.getElementById('loginEmail').value,document.getElementById('loginPass').value)" class="w-full py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Sign In</button>
+        <p class="text-sm text-center mt-6 dark:text-neutral-400 text-neutral-500">Don't have an account? <a onclick="navigate('register')" class="text-accent font-medium hover:underline cursor-pointer">Sign Up</a></p>
+        <div class="mt-4 p-3 rounded-xl dark:bg-surface-900 bg-surface-100 text-xs dark:text-neutral-400 text-neutral-500"><i class="fa-solid fa-circle-info text-accent mr-1"></i>Demo: admin@jaije.com / admin123 for admin access, or any email with 4+ char password for user access.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function RegisterPage(){
+  return `<div class="page-enter min-h-screen flex items-center justify-center px-4 pt-20 pb-10">
+    <div class="w-full max-w-md animate-scale">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-4"><span class="font-display font-bold text-surface-950 text-2xl">J</span></div>
+        <h1 class="font-display text-3xl font-bold">Create Account</h1>
+        <p class="dark:text-neutral-400 text-neutral-500 mt-2">Join Jaije Company today</p>
+      </div>
+      <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 sm:p-8 border dark:border-white/5 border-black-5">
+        <button class="w-full py-3 flex items-center justify-center gap-3 rounded-xl border dark:border-white/10 border-black-10 font-medium text-sm hover:bg-accent/5 hover:border-accent/30 transition-colors mb-6"><i class="fa-brands fa-google"></i>Sign up with Google</button>
+        <div class="flex items-center gap-4 mb-6"><div class="flex-1 h-px dark:bg-white/10 bg-black-10"></div><span class="text-xs dark:text-neutral-500 text-neutral-400">OR</span><div class="flex-1 h-px dark:bg-white/10 bg-black-10"></div></div>
+        <div class="space-y-4">
+          <div><label class="text-sm font-medium mb-1.5 block">Full Name</label><input id="regName" type="text" placeholder="John Doe" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+          <div><label class="text-sm font-medium mb-1.5 block">Email</label><input id="regEmail" type="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+          <div><label class="text-sm font-medium mb-1.5 block">Password</label><input id="regPass" type="password" placeholder="Min. 4 characters" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50" onkeydown="if(event.key==='Enter')register(document.getElementById('regName').value,document.getElementById('regEmail').value,document.getElementById('regPass').value)"></div>
+        </div>
+        <label class="flex items-start gap-2 cursor-pointer text-sm dark:text-neutral-300 text-neutral-600 mt-4 mb-6"><input type="checkbox" class="custom-check mt-0.5"><span>I agree to the Terms of Service and Privacy Policy</span></label>
+        <button onclick="register(document.getElementById('regName').value,document.getElementById('regEmail').value,document.getElementById('regPass').value)" class="w-full py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Create Account</button>
+        <p class="text-sm text-center mt-6 dark:text-neutral-400 text-neutral-500">Already have an account? <a onclick="navigate('login')" class="text-accent font-medium hover:underline cursor-pointer">Sign In</a></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function ForgotPasswordPage(){
+  return `<div class="page-enter min-h-screen flex items-center justify-center px-4 pt-20 pb-10">
+    <div class="w-full max-w-md animate-scale">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-lock text-surface-950 text-xl"></i></div>
+        <h1 class="font-display text-3xl font-bold">Reset Password</h1>
+        <p class="dark:text-neutral-400 text-neutral-500 mt-2">Enter your email to receive a reset link</p>
+      </div>
+      <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 sm:p-8 border dark:border-white/5 border-black-5">
+        <div class="mb-4"><label class="text-sm font-medium mb-1.5 block">Email Address</label><input id="forgotEmail" type="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+        <button onclick="const e=document.getElementById('forgotEmail');if(e.value.includes('@')){toast('Reset link sent to your email');setTimeout(()=>navigate('login'),2000)}else{toast('Enter a valid email','error')}" class="w-full py-3.5 bg-accent text-surface-950 rounded-xl font-semibold hover:bg-accent-light transition-colors btn-shine">Send Reset Link</button>
+        <p class="text-sm text-center mt-6 dark:text-neutral-400 text-neutral-500"><a onclick="navigate('login')" class="text-accent font-medium hover:underline cursor-pointer"><i class="fa-solid fa-arrow-left mr-1"></i>Back to Sign In</a></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ==================== ADMIN DASHBOARD ====================
+function AdminPage(){
+  if(!APP.user||APP.user.role!=='admin'){navigate('login');return'';}
+  const tabs=[{id:'analytics',icon:'fa-chart-line',label:'Analytics'},{id:'products',icon:'fa-box',label:'Products'},{id:'categories',icon:'fa-layer-group',label:'Categories'},{id:'orders',icon:'fa-receipt',label:'Orders'},{id:'customers',icon:'fa-users',label:'Customers'},{id:'reviews',icon:'fa-star',label:'Reviews'}];
+  const tab=APP.adminTab;
+  return `<div class="page-enter flex min-h-screen pt-[120px] md:pt-[140px]">
+    <!-- Sidebar -->
+    <aside class="w-60 shrink-0 dark:bg-surface-900 bg-surface-100 border-r dark:border-white/5 border-black-5 hidden lg:block">
+      <div class="p-4">
+        <h2 class="text-xs font-bold uppercase tracking-widest dark:text-neutral-500 text-neutral-400 mb-4 px-3">Administration</h2>
+        <nav class="space-y-1">${tabs.map(t=>`<a onclick="APP.adminTab='${t.id}';render()" class="admin-link flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm cursor-pointer ${tab===t.id?'active dark:text-accent text-accent':'dark:text-neutral-400 text-neutral-500'}"><i class="fa-solid ${t.icon} w-4 text-center"></i>${t.label}</a>`).join('')}</nav>
+      </div>
+    </aside>
+    <!-- Mobile tabs -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 z-40 dark:bg-surface-900 bg-surface-100 border-t dark:border-white/5 border-black-5 flex overflow-x-auto">
+      ${tabs.map(t=>`<button onclick="APP.adminTab='${t.id}';render()" class="flex-1 min-w-[60px] py-3 flex flex-col items-center gap-1 text-xs ${tab===t.id?'text-accent':'dark:text-neutral-500 text-neutral-400'}"><i class="fa-solid ${t.icon}"></i><span class="hidden sm:block">${t.label}</span></button>`).join('')}
+    </div>
+    <!-- Content -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 overflow-y-auto">${tab==='analytics'?adminAnalytics():tab==='products'?adminProducts():tab==='categories'?adminCategories():tab==='orders'?adminOrders():tab==='customers'?adminCustomers():adminReviews()}</main>
+  </div>`;
+}
+
+function adminAnalytics(){
+  const totalRev=APP.orders.reduce((s,o)=>s+o.total_amount,0);
+  const totalOrders=APP.orders.length;
+  const totalProducts=PRODUCTS.length;
+  const totalReviews=REVIEWS.length;
+  return `<div>
+    <h1 class="font-display text-2xl font-bold mb-6">Dashboard Analytics</h1>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      ${[{label:'Total Revenue',value:'$'+totalRev.toFixed(2),icon:'fa-dollar-sign',color:'text-green-400 bg-green-500/10',change:'+12.5%'},{label:'Total Orders',value:totalOrders,icon:'fa-receipt',color:'text-blue-400 bg-blue-500/10',change:'+8.2%'},{label:'Products',value:totalProducts,icon:'fa-box',color:'text-accent bg-accent/10',change:'+3'},{label:'Reviews',value:totalReviews,icon:'fa-star',color:'text-purple-400 bg-purple-500/10',change:'+5'}].map(s=>`<div class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black-5 animate-fade">
+        <div class="flex items-center justify-between mb-3"><div class="w-10 h-10 ${s.color} rounded-xl flex items-center justify-center"><i class="fa-solid ${s.icon}"></i></div><span class="text-xs font-semibold text-green-400">${s.change}</span></div>
+        <p class="text-2xl font-bold">${s.value}</p><p class="text-xs dark:text-neutral-400 text-neutral-500 mt-1">${s.label}</p>
+      </div>`).join('')}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-6 mb-8">
+      <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 animate-fade stagger-1">
+        <h3 class="font-semibold mb-4">Revenue Overview</h3>
+        <canvas id="revenueChart" height="200"></canvas>
+      </div>
+      <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 animate-fade stagger-2">
+        <h3 class="font-semibold mb-4">Sales by Category</h3>
+        <canvas id="categoryChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-white/5 border-black-5 animate-fade stagger-3">
+      <h3 class="font-semibold mb-4">Recent Orders</h3>
+      ${APP.orders.length?`<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="dark:text-neutral-400 text-neutral-500 text-left"><th class="pb-3 font-medium">Order</th><th class="pb-3 font-medium">Date</th><th class="pb-3 font-medium">Total</th><th class="pb-3 font-medium">Status</th></tr></thead><tbody>${APP.orders.slice(-5).reverse().map(o=>`<tr class="border-t dark:border-white/5 border-black-5"><td class="py-3 font-medium">#JJ-${o.id.toString().slice(-8)}</td><td class="py-3 dark:text-neutral-400 text-neutral-500">${new Date(o.created_at).toLocaleDateString()}</td><td class="py-3 font-semibold">$${o.total_amount.toFixed(2)}</td><td class="py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${o.status==='Processing'?'text-yellow-400 bg-yellow-500/10':'text-green-400 bg-green-500/10'}">${o.status}</span></td></tr>`).join('')}</tbody></table></div>`:`<p class="dark:text-neutral-500 text-neutral-400 text-sm">No orders yet.</p>`}
+    </div>
+  </div>`;
+}
+
+function adminProducts(){
+  return `<div>
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="font-display text-2xl font-bold">Manage Products</h1>
+      <button onclick="APP.editingProduct={id:0,name:'',description:'',category_id:1,price:0,stock:0,image_url:'',rating:0};render()" class="px-4 py-2.5 bg-accent text-surface-950 rounded-xl text-sm font-semibold hover:bg-accent-light transition-colors"><i class="fa-solid fa-plus mr-1"></i>Add Product</button>
+    </div>
+    ${APP.editingProduct?`<div class="dark:bg-surface-800 bg-white rounded-2xl p-6 border dark:border-accent/30 border-accent/30 mb-6 animate-scale">
+      <h3 class="font-semibold mb-4">${APP.editingProduct.id?'Edit':'Add New'} Product</h3>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2"><label class="text-sm font-medium mb-1 block">Name</label><input id="epName" value="${APP.editingProduct.name}" oninput="APP.editingProduct.name=this.value" class="w-full px-3 py-2.5 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+        <div class="sm:col-span-2"><label class="text-sm font-medium mb-1 block">Description</label><textarea id="epDesc" rows="2" oninput="APP.editingProduct.description=this.value" class="w-full px-3 py-2.5 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 resize-none">${APP.editingProduct.description}</textarea></div>
+        <div><label class="text-sm font-medium mb-1 block">Category</label><select id="epCat" onchange="APP.editingProduct.category_id=+this.value" class="w-full px-3 py-2.5 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50">${CATEGORIES.map(c=>`<option value="${c.id}" ${APP.editingProduct.category_id===c.id?'selected':''}>${c.name}</option>`).join('')}</select></div>
+        <div><label class="text-sm font-medium mb-1 block">Price</label><input id="epPrice" type="number" value="${APP.editingProduct.price}" oninput="APP.editingProduct.price=+this.value" class="w-full px-3 py-2.5 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+        <div><label class="text-sm font-medium mb-1 block">Stock</label><input id="epStock" type="number" value="${APP.editingProduct.stock}" oninput="APP.editingProduct.stock=+this.value" class="w-full px-3 py-2.5 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+        <div><label class="text-sm font-medium mb-1 block">Image URL</label><input id="epImg" value="${APP.editingProduct.image_url}" oninput="APP.editingProduct.image_url=this.value" class="w-full px-3 py-2.5 rounded-xl dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"></div>
+      </div>
+      <div class="flex gap-3 mt-4">
+        <button onclick="const ep=APP.editingProduct;if(!ep.name){toast('Name is required','error');return}if(ep.id){const i=PRODUCTS.findIndex(p=>p.id===ep.id);if(i>=0)PRODUCTS[i]={...PRODUCTS[i],...ep}}else{ep.id=Date.now();ep.created_at=new Date().toISOString();ep.rating=0;PRODUCTS.push(ep)}APP.editingProduct=null;toast('Product saved');render()" class="px-6 py-2.5 bg-accent text-surface-950 rounded-xl text-sm font-semibold hover:bg-accent-light transition-colors">Save Product</button>
+        <button onclick="APP.editingProduct=null;render()" class="px-6 py-2.5 dark:bg-white/5 bg-black-5 rounded-xl text-sm font-medium hover:text-accent transition-colors">Cancel</button>
+      </div>
+    </div>`:''}
+    <div class="dark:bg-surface-800 bg-white rounded-2xl border dark:border-white/5 border-black-5 overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead><tr class="dark:bg-surface-900 bg-surface-50 dark:text-neutral-400 text-neutral-500 text-left"><th class="px-4 py-3 font-medium">Product</th><th class="px-4 py-3 font-medium hidden sm:table-cell">Category</th><th class="px-4 py-3 font-medium">Price</th><th class="px-4 py-3 font-medium hidden md:table-cell">Stock</th><th class="px-4 py-3 font-medium hidden md:table-cell">Rating</th><th class="px-4 py-3 font-medium text-right">Actions</th></tr></thead>
+        <tbody>${PRODUCTS.map(p=>`<tr class="border-t dark:border-white/5 border-black-5 hover:bg-accent/5 transition-colors">
+          <td class="px-4 py-3"><div class="flex items-center gap-3"><img src="${p.image_url}" class="w-10 h-10 rounded-lg object-cover"><span class="font-medium truncate max-w-[150px] block">${p.name}</span></div></td>
+          <td class="px-4 py-3 hidden sm:table-cell dark:text-neutral-400 text-neutral-500">${CATEGORIES.find(c=>c.id===p.category_id)?.name}</td>
+          <td class="px-4 py-3 font-semibold">$${p.price.toFixed(2)}</td>
+          <td class="px-4 py-3 hidden md:table-cell"><span class="${p.stock<20?'text-red-400':'dark:text-neutral-300 text-neutral-600'}">${p.stock}</span></td>
+          <td class="px-4 py-3 hidden md:table-cell">${starsHTML(p.rating,'text-xs')}</td>
+          <td class="px-4 py-3 text-right"><button onclick="APP.editingProduct=${JSON.stringify(p)};APP.editingProduct=JSON.parse(APP.editingProduct);render()" class="text-accent hover:underline text-xs font-medium mr-3">Edit</button><button onclick="const i=PRODUCTS.findIndex(x=>x.id===${p.id});if(i>=0){PRODUCTS.splice(i,1);toast('Product deleted','info');render()}" class="text-red-400 hover:underline text-xs font-medium">Delete</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+function adminCategories(){
+  return `<div>
+    <h1 class="font-display text-2xl font-bold mb-6">Manage Categories</h1>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${CATEGORIES.map(c=>`<div class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black-5 animate-fade">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center"><i class="fa-solid ${c.icon} text-accent"></i></div>
+          <div><h3 class="font-semibold">${c.name}</h3><p class="text-xs dark:text-neutral-400 text-neutral-500">${PRODUCTS.filter(p=>p.category_id===c.id).length} products</p></div>
+        </div>
+        <p class="text-sm dark:text-neutral-400 text-neutral-500 mb-4">${c.description}</p>
+        <div class="flex gap-2">
+          <button onclick="toast('Category editor coming soon','info')" class="flex-1 py-2 dark:bg-surface-900 bg-surface-100 rounded-lg text-xs font-medium hover:text-accent transition-colors">Edit</button>
+          <button onclick="toast('Cannot delete category with products','error')" class="flex-1 py-2 dark:bg-surface-900 bg-surface-100 rounded-lg text-xs font-medium text-red-400 hover:bg-red-500/10 transition-colors">Delete</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function adminOrders(){
+  return `<div>
+    <h1 class="font-display text-2xl font-bold mb-6">Manage Orders</h1>
+    ${APP.orders.length?`<div class="space-y-3">${APP.orders.slice().reverse().map(o=>`<div class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black-5 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div><p class="font-semibold">#JJ-${o.id.toString().slice(-8)}</p><p class="text-xs dark:text-neutral-400 text-neutral-500">${new Date(o.created_at).toLocaleString()}</p></div>
+        <div class="flex items-center gap-3">
+          <select onchange="o.status=this.value;saveState();toast('Order status updated');render()" class="px-3 py-1.5 rounded-lg dark:bg-surface-900 bg-surface-100 border dark:border-white/10 border-black-10 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-accent/50">
+            ${['Processing','Shipped','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <span class="font-bold text-accent">$${o.total_amount.toFixed(2)}</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">${o.items.map(i=>{const p=PRODUCTS.find(x=>x.id===i.product_id);return p?`<span class="text-xs dark:bg-surface-900 bg-surface-100 px-2.5 py-1 rounded-lg">${p.name.substring(0,25)} x${i.quantity}</span>`:''}).join('')}</div>
+    </div>`).join('')}</div>`:`<div class="text-center py-16 dark:text-neutral-500 text-neutral-400"><i class="fa-solid fa-receipt text-4xl mb-4 block dark:text-neutral-700 text-neutral-300"></i>No orders yet.</div>`}
+  </div>`;
+}
+
+function adminCustomers(){
+  const users=[{id:1,name:'Alex Morgan',email:'alex@example.com',orders:3,spent:1249.97},{id:2,name:'Sam Chen',email:'sam@example.com',orders:2,spent:849.98},{id:3,name:'Jordan Ellis',email:'jordan@example.com',orders:1,spent:599.99},{id:4,name:'Mia Rodriguez',email:'mia@example.com',orders:4,spent:1589.95},{id:5,name:'Taylor Brooks',email:'taylor@example.com',orders:2,spent:329.98}];
+  return `<div>
+    <h1 class="font-display text-2xl font-bold mb-6">Manage Customers</h1>
+    <div class="dark:bg-surface-800 bg-white rounded-2xl border dark:border-white/5 border-black-5 overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead><tr class="dark:bg-surface-900 bg-surface-50 dark:text-neutral-400 text-neutral-500 text-left"><th class="px-4 py-3 font-medium">Customer</th><th class="px-4 py-3 font-medium hidden sm:table-cell">Email</th><th class="px-4 py-3 font-medium">Orders</th><th class="px-4 py-3 font-medium">Total Spent</th></tr></thead>
+        <tbody>${users.map(u=>`<tr class="border-t dark:border-white/5 border-black-5 hover:bg-accent/5 transition-colors">
+          <td class="px-4 py-3"><div class="flex items-center gap-3"><div class="w-8 h-8 bg-accent/20 rounded-full flex items-center justify-center"><span class="text-accent font-bold text-xs">${u.name[0]}</span></div><span class="font-medium">${u.name}</span></div></td>
+          <td class="px-4 py-3 hidden sm:table-cell dark:text-neutral-400 text-neutral-500">${u.email}</td>
+          <td class="px-4 py-3">${u.orders}</td>
+          <td class="px-4 py-3 font-semibold text-accent">$${u.spent.toFixed(2)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+function adminReviews(){
+  return `<div>
+    <h1 class="font-display text-2xl font-bold mb-6">Manage Reviews</h1>
+    <div class="space-y-3">${REVIEWS.map(r=>{const p=PRODUCTS.find(x=>x.id===r.product_id);return `<div class="dark:bg-surface-800 bg-white rounded-2xl p-5 border dark:border-white/5 border-black-5 animate-fade">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1"><span class="font-semibold text-sm">${r.user_name}</span><div class="flex gap-0.5">${starsHTML(r.rating,'text-xs')}</div></div>
+          <p class="text-xs dark:text-neutral-400 text-neutral-500 mb-2">on ${p?p.name:'Unknown'} &middot; ${new Date(r.created_at).toLocaleDateString()}</p>
+          <p class="text-sm dark:text-neutral-300 text-neutral-600">${r.comment}</p>
+        </div>
+        <button onclick="const i=REVIEWS.findIndex(x=>x.id===${r.id});if(i>=0){REVIEWS.splice(i,1);toast('Review removed','info');render()}" class="text-red-400 hover:text-red-300 text-xs font-medium shrink-0">Remove</button>
+      </div>
+    </div>`}).join('')}</div>
+  </div>`;
+}
+
+// ==================== SEARCH ====================
+function handleSearch(){
+  const dd=document.getElementById('searchDropdown');
+  if(!dd)return;
+  if(!APP.searchQuery||!APP.searchOpen){dd.classList.remove('show');return}
+  const q=APP.searchQuery.toLowerCase();
+  const results=PRODUCTS.filter(p=>p.name.toLowerCase().includes(q)||p.description.toLowerCase().includes(q)).slice(0,6);
+  if(results.length===0){dd.innerHTML=`<div class="p-4 text-sm text-center dark:text-neutral-500 text-neutral-400">No results found</div>`}
+  else{dd.innerHTML=results.map(p=>`<div onclick="APP.searchQuery='';APP.searchOpen=false;navigate('product',{id:${p.id}})" class="flex items-center gap-3 px-4 py-3 hover:bg-accent/5 cursor-pointer transition-colors">
+    <img src="${p.image_url}" class="w-10 h-10 rounded-lg object-cover"><div class="flex-1 min-w-0"><p class="text-sm font-medium truncate">${p.name}</p><p class="text-xs dark:text-neutral-500 text-neutral-400">${CATEGORIES.find(c=>c.id===p.category_id)?.name} &middot; $${p.price.toFixed(2)}</p></div>
+  </div>`).join('')}
+  dd.classList.add('show');
+}
+
+// ==================== TOAST ====================
+function renderToasts(){
+  const container=document.getElementById('toastContainer');
+  if(!container)return;
+  container.innerHTML=APP.toastQueue.map(t=>`<div class="toast flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border ${t.type==='error'?'dark:bg-red-950/90 bg-red-50 border-red-500/20 text-red-300':'dark:bg-surface-800/90 bg-white border-white/10'} backdrop-blur-xl mb-2 min-w-[280px]">
+    <i class="fa-solid ${t.type==='error'?'fa-circle-exclamation text-red-400':t.type==='info'?'fa-circle-info text-blue-400':'fa-circle-check text-green-400'}"></i>
+    <span class="text-sm font-medium flex-1">${t.message}</span>
+    <button onclick="this.parentElement.remove()" class="opacity-50 hover:opacity-100"><i class="fa-solid fa-xmark text-xs"></i></button>
+  </div>`).join('');
+}
+
+// ==================== RENDER ====================
+function render(){
+  document.documentElement.className=APP.darkMode?'dark':'light';
+  let page='';
+  switch(APP.page){
+    case 'home':page=HomePage();break;
+    case 'products':page=ProductsPage();break;
+    case 'product':page=ProductDetailPage();break;
+    case 'cart':page=CartPage();break;
+    case 'wishlist':page=WishlistPage();break;
+    case 'checkout':page=CheckoutPage();break;
+    case 'orders':page=OrdersPage();break;
+    case 'profile':page=ProfilePage();break;
+    case 'login':page=LoginPage();break;
+    case 'register':page=RegisterPage();break;
+    case 'forgot':page=ForgotPasswordPage();break;
+    case 'admin':page=AdminPage();break;
+    default:page=HomePage();
+  }
+  document.getElementById('app').innerHTML=Header()+`<main>${page}</main>`+Footer()+`<div id="toastContainer" class="fixed top-20 right-4 z-[100] w-80"></div>`;
+  renderToasts();
+  // Init charts after render
+  if(APP.page==='admin'&&APP.adminTab==='analytics'){
+    setTimeout(initCharts,100);
+  }
+}
+
+function initCharts(){
+  const rc=document.getElementById('revenueChart');
+  const cc=document.getElementById('categoryChart');
+  if(!rc||!cc)return;
+  const isDark=APP.darkMode;
+  const gridColor=isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)';
+  const textColor=isDark?'#a3a3a3':'#78716c';
+  // Revenue chart
+  new Chart(rc,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],datasets:[{label:'Revenue',data:[4200,5800,4900,7200,6100,8400,9200],borderColor:'#D4A853',backgroundColor:'rgba(212,168,83,0.1)',fill:true,tension:.4,pointBackgroundColor:'#D4A853',pointBorderColor:'#D4A853',pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridColor},ticks:{color:textColor}},y:{grid:{color:gridColor},ticks:{color:textColor,callback:v=>'$'+v}}}}});
+  // Category chart
+  const catData=CATEGORIES.map(c=>({name:c.name,count:PRODUCTS.filter(p=>p.category_id===c.id).length}));
+  new Chart(cc,{type:'doughnut',data:{labels:catData.map(c=>c.name),datasets:[{data:catData.map(c=>c.count),backgroundColor:['#D4A853','#E8BC6A','#B8860B','#8B6914','#C4954A','#A07830'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:textColor,padding:15,usePointStyle:true,pointStyleWidth:8}}},cutout:'65%'}});
+}
+
+// ==================== INIT ====================
+document.documentElement.className=APP.darkMode?'dark':'light';
+render();
+
+// Keyboard shortcut for search
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();const si=document.getElementById('searchInput');if(si)si.focus()}
+});
+
+// Handle hash routing
+window.addEventListener('hashchange',()=>{
+  const hash=location.hash.slice(1);
+  const [page,params]=hash.split('?');
+  const p={};
+  if(params)params.split('&').forEach(x=>{const[k,v]=x.split('=');p[k]=decodeURIComponent(v)});
+  if(page&&page!=='home')APP.page=page;else APP.page='home';
+  APP.pageParams=p;
+  render();
+});
+</script>
+</body>
+</html>
